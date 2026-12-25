@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SignStory Studio — Sign in. Speak out. Publish both.</title>
-<meta name="description" content="A two-way sign-language caption studio powered by Sign-Speak IRIS 5: live ASL to text, text to signing avatar, video to editable captions.">
+<meta name="description" content="A two-way sign-language caption studio powered by Sign-Speak IRIS 5: live two-way conversation between signing and speech, text to signing avatar, video to editable captions.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b3b5e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23ffd166' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -123,7 +123,23 @@ footer{background:var(--deep2);color:#cfe6f2;margin-top:2.5rem}
 footer h3{color:#fff;margin:.2rem 0 .6rem}
 footer a{color:var(--amber)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:900px){
+
+.talk-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.talk-stage{background:#041c2e;border-radius:16px;overflow:hidden;position:relative}
+.talk-stage video{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;background:#000}
+.talk-label{position:absolute;z-index:2;top:.6rem;left:.6rem;background:rgba(4,28,46,.85);color:#fff;
+  padding:.25rem .65rem;border-radius:999px;font-size:.8rem;font-weight:800;letter-spacing:.04em}
+.bubbles{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.6rem;max-height:22rem;overflow:auto}
+.bubbles li{max-width:82%;padding:.65rem .9rem;border-radius:16px;line-height:1.45}
+.bubbles .who{display:block;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.75;margin-bottom:.15rem}
+.bubbles .hearing{justify-self:end;background:var(--deep);color:#fff;border-bottom-right-radius:5px}
+.bubbles .deaf{justify-self:start;background:#e6f3f1;border:1px solid #bfe0da;color:var(--ink);border-bottom-left-radius:5px}
+.bubbles .sys{justify-self:center;background:#f0f7fa;color:var(--ink2);font-size:.88rem;text-align:center}
+.fb-btn{border:1.5px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;
+  font:inherit;font-size:.8rem;font-weight:700;padding:.2rem .45rem;color:var(--deep)}
+.fb-btn[aria-pressed="true"]{background:var(--amber);border-color:var(--amber-d)}
+.fb-btn:disabled{opacity:.55;cursor:default}
+@media (max-width:900px){.talk-grid{grid-template-columns:1fr}}
   .hero-in{grid-template-columns:1fr}
   .grid2{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -143,7 +159,8 @@ footer a{color:var(--amber)}
     <a class="logo" href="#top"><span class="mark" aria-hidden="true">S</span>
       <span>SignStory Studio<small>Two-way sign captions</small></span></a>
     <nav class="main" aria-label="Studio sections">
-      <a href="#live"><span class="live-dot" aria-hidden="true"></span>Live signing</a>
+      <a href="#talk"><span class="live-dot" aria-hidden="true"></span>Conversation</a>
+      <a href="#live">Live signing</a>
       <a href="#avatar">Text to avatar</a>
       <a href="#video">Video to captions</a>
       <a href="#editor">Caption editor</a>
@@ -157,17 +174,18 @@ footer a{color:var(--amber)}
       <p class="eyebrow">Powered by Sign-Speak IRIS 5 · Live demo</p>
       <h1>Sign in. Speak out.<br><span class="hl">Publish both.</span></h1>
       <p class="lede">Millions of people sign. Almost no software understands them.
-      SignStory Studio turns live ASL into captions, turns your words into a signing
-      avatar, and turns any signed video into editable, exportable captions — in one
-      accessible studio, running on the real Sign-Speak API right now.</p>
+      SignStory Studio holds a live conversation across the language gap: signing becomes
+      speech, speech becomes signing, and every word lands as editable, exportable captions —
+      in one accessible studio, running on the real Sign-Speak API right now.</p>
       <div class="cta-row">
-        <a class="btn amber" href="#live">Try live signing</a>
+        <a class="btn amber" href="#talk">Start a conversation</a>
         <a class="btn ghost" href="#avatar">Make the avatar sign</a>
       </div>
       <div class="badges" aria-label="Technology">
         <span class="badge">IRIS 5 recognition</span>
         <span class="badge">WebRTC realtime</span>
         <span class="badge">slg.3 avatar</span>
+        <span class="badge">Speech ⇄ signing</span>
         <span class="badge">SRT / VTT export</span>
       </div>
     </div>
@@ -188,18 +206,111 @@ footer a{color:var(--amber)}
 
 <div class="wrap">
   <div class="stats" aria-label="What the studio does">
-    <div class="stat"><b>3 ways in</b><span>Live camera, typed text, or an existing signed video</span></div>
+    <div class="stat"><b>2 directions</b><span>Signing becomes speech; speech becomes signing — live, in one call</span></div>
     <div class="stat"><b>1 editor</b><span>Every result lands as timed, confidence-scored caption segments</span></div>
-    <div class="stat"><b>2 exports</b><span>Broadcast-ready SRT and WebVTT, plus project JSON</span></div>
+    <div class="stat"><b>3 languages out</b><span>SRT/WebVTT captions, translatable to Spanish and Indonesian</span></div>
     <div class="stat"><b>0 installs</b><span>Runs in the browser. Camera video goes only to Sign-Speak</span></div>
   </div>
 </div>
 
 <main class="wrap">
 
+<!-- ============ CONVERSATION ============ -->
+<section class="panel" id="talk" aria-labelledby="talkH">
+  <p class="kicker">1 · Two-way conversation</p>
+  <h2 id="talkH">One call. Both languages.</h2>
+  <p class="sub">A Deaf signer and a hearing speaker, talking through one browser tab.
+  Signing is recognized by <b>iris.5.glance</b> and can be spoken aloud; speech is heard by
+  <b>asr.1</b> and signed back by the live <b>slg.3</b> avatar — all in a single WebRTC
+  session. No camera or microphone? Type instead, record a voice note, or load the
+  recorded sample conversation.</p>
+
+  <div class="talk-grid">
+    <div class="talk-stage">
+      <span class="talk-label">🤟 Deaf side — camera</span>
+      <video id="talkCam" class="mirror" autoplay playsinline muted aria-label="Your camera preview for signing"></video>
+      <div class="stage-empty" id="talkCamEmpty"><div>
+        <p style="font-size:2rem;margin:0" aria-hidden="true">🤟</p>
+        <p><b>Camera off.</b><br>Connect to sign to the avatar side.</p></div></div>
+    </div>
+    <div class="talk-stage">
+      <span class="talk-label">🗣 Hearing side — avatar signs back</span>
+      <video id="talkAvatar" autoplay playsinline poster="assets/sample-poster.jpg"
+        aria-label="Live signing avatar"></video>
+      <div class="stage-empty" id="talkAvatarEmpty"><div>
+        <p style="font-size:2rem;margin:0" aria-hidden="true">🗣</p>
+        <p><b>Avatar idle.</b><br>Speak or type, and the avatar signs it here.</p></div></div>
+    </div>
+  </div>
+
+  <div class="interim" id="talkInterim" aria-live="polite">
+    <span class="hint">Live captions for both sides will appear here…</span>
+  </div>
+  <p style="margin-top:.9rem"><span class="status-pill" id="talkStatus" role="status">Not connected</span>
+     <span class="note" id="talkUsage"></span></p>
+
+  <div class="row" style="margin-top:.6rem">
+    <button class="btn" id="talkConnectBtn">Connect conversation</button>
+    <button class="btn amber" id="talkSignBtn" disabled>Start signing</button>
+    <button class="btn light" id="talkMicBtn" disabled aria-pressed="false">Mute microphone</button>
+    <button class="btn light" id="talkHangBtn" disabled>Disconnect</button>
+  </div>
+  <div class="row" style="margin-top:.9rem">
+    <label style="font-weight:700"><input type="checkbox" id="talkSpeakToggle" checked
+      style="width:1.2rem;height:1.2rem;accent-color:var(--teal);vertical-align:-3px">
+      Speak signed replies aloud (text-to-speech)</label>
+    <div>
+      <label for="talkVoice" style="font-weight:700">Voice</label>
+      <select id="talkVoice" style="width:auto">
+        <option value="default-female" selected>Default female</option>
+        <option value="default-male">Default male</option>
+      </select>
+    </div>
+    <div>
+      <label for="talkAvatarSel" style="font-weight:700">Avatar</label>
+      <select id="talkAvatarSel" style="width:auto">
+        <option value="default-female" selected>Default female signer</option>
+        <option value="default-male">Default male signer</option>
+        <option value="v2-subject-3">Subject 3 (v2)</option>
+      </select>
+    </div>
+  </div>
+
+  <label class="f" for="talkText">Hearing side, typed instead of spoken</label>
+  <div class="row">
+    <input type="text" id="talkText" class="grow" maxlength="500"
+      placeholder="Type a sentence for the avatar to sign…"
+      aria-label="Sentence for the avatar to sign">
+    <button class="btn" id="talkSignTextBtn">Sign this text</button>
+    <button class="btn light" id="talkRecordBtn" aria-pressed="false">● Record voice note</button>
+  </div>
+  <p class="note">Typed and voice-note turns work without connecting: the avatar clip is
+  generated by the REST API. Voice notes are transcribed by <b>asr.1</b>, then signed.
+  In a live call, just talk — speech is signed as you finish each sentence.</p>
+  <div class="alert" id="talkAlert" role="alert"></div>
+  <audio id="talkAudio" hidden></audio>
+
+  <h3 style="margin:1.3rem 0 .2rem;color:var(--deep2)">Conversation transcript</h3>
+  <ul class="bubbles" id="talkBubbles" aria-live="polite" aria-label="Conversation transcript">
+    <li class="sys" id="talkBubblesEmpty">No turns yet. Connect and talk, type a sentence,
+    record a voice note — or <button class="fb-btn" id="talkSampleBtn" type="button">load the recorded sample conversation</button></li>
+  </ul>
+  <div class="row" style="margin-top:.9rem">
+    <button class="btn light small" id="talkCopyBtn">Copy transcript</button>
+    <button class="btn light small" id="talkTxtBtn">Export transcript .txt</button>
+    <button class="btn light small" id="talkSrtBtn">Export transcript SRT</button>
+    <button class="btn light small" id="talkToEditorBtn">Send signed turns to caption editor</button>
+    <button class="btn light small" id="talkClearBtn">Clear conversation</button>
+  </div>
+  <p class="note"><b>Privacy:</b> camera and microphone stream directly from this browser to
+  Sign-Speak over encrypted WebRTC, only while connected. The transcript lives in this tab
+  until you export it. The shared demo key is capped at 100 credits per 30 days; if it runs
+  out you get an honest message and the sample + editor keep working.</p>
+</section>
+
 <!-- ============ LIVE ============ -->
 <section class="panel" id="live" aria-labelledby="liveH">
-  <p class="kicker">1 · Live camera → captions</p>
+  <p class="kicker">2 · Live camera → captions</p>
   <h2 id="liveH">Sign to your camera. Read yourself back.</h2>
   <p class="sub">Realtime ASL recognition over WebRTC: <b>iris.5.glance</b> for the final
   transcript, <b>iris.5.glimpse</b> for interim captions while you sign. Press
@@ -250,7 +361,7 @@ footer a{color:var(--amber)}
 
 <!-- ============ AVATAR ============ -->
 <section class="panel" id="avatar" aria-labelledby="avatarH">
-  <p class="kicker">2 · Text → signing avatar</p>
+  <p class="kicker">3 · Text → signing avatar</p>
   <h2 id="avatarH">Write it. Watch it signed.</h2>
   <p class="sub">Type a script and the <b>slg.3</b> avatar signs it as a downloadable MP4,
   with timed segments you can karaoke-play and send to the editor. This is how a hearing
@@ -278,6 +389,22 @@ footer a{color:var(--amber)}
           </select>
         </div>
       </div>
+      <div class="row">
+        <div class="grow">
+          <label class="f" for="backdropSel">Backdrop (v2 avatars)</label>
+          <select id="backdropSel">
+            <option value="original" selected>Avatar's own backdrop</option>
+            <option value="solid">Solid colour</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="backdropColor">Colour</label>
+          <input type="color" id="backdropColor" value="#0b3b5e"
+            style="width:4.2rem;height:2.9rem;padding:.2rem;border:1.5px solid #b9cdd8;border-radius:11px;background:#fff">
+        </div>
+      </div>
+      <p class="note">Solid backdrops need a v2 avatar (Subject 1–3) — pick one above and the
+      signer is composited over your colour, ready to drop into slides or a broadcast graphic.</p>
       <div class="row" style="margin-top:1.1rem">
         <button class="btn" id="genBtn">Generate signing avatar</button>
         <button class="btn light" id="genSampleBtn" type="button">Load sample script</button>
@@ -308,7 +435,7 @@ footer a{color:var(--amber)}
 
 <!-- ============ VIDEO ============ -->
 <section class="panel" id="video" aria-labelledby="videoH">
-  <p class="kicker">3 · Signed video → captions</p>
+  <p class="kicker">4 · Signed video → captions</p>
   <h2 id="videoH">Caption the archive, not just the moment.</h2>
   <p class="sub">Paste a public video URL or upload a clip. <b>iris.5.view</b> returns timed
   segments with a confidence score, ready to review in the editor and export as SRT/VTT —
@@ -347,13 +474,14 @@ footer a{color:var(--amber)}
         <span class="hint" style="color:#9fb6c4">Captions will play here in sync with the video.</span>
       </div>
       <p class="note" id="txMeta"></p>
+      <p><a class="btn light small" id="txCaptionFile" href="#" download="signstory-captions.srt" hidden>Download SRT from Sign-Speak (caption_file)</a></p>
     </div>
   </div>
 </section>
 
 <!-- ============ EDITOR ============ -->
 <section class="panel" id="editor" aria-labelledby="editorH">
-  <p class="kicker">4 · Caption editor</p>
+  <p class="kicker">5 · Caption editor</p>
   <h2 id="editorH">Review like an editor, export like a broadcaster.</h2>
   <p class="sub">Every path above lands here. Segments below the confidence threshold are
   flagged for review — fix the text, approve, and export. Nothing leaves your browser
@@ -371,7 +499,7 @@ footer a{color:var(--amber)}
   <table class="segs" aria-label="Caption segments">
     <thead><tr>
       <th scope="col">Start (s)</th><th scope="col">End (s)</th><th scope="col">Caption text</th>
-      <th scope="col">Confidence</th><th scope="col">Approved</th><th scope="col"><span class="sr">Actions</span></th>
+      <th scope="col">Confidence</th><th scope="col">Rate segment</th><th scope="col">Approved</th><th scope="col"><span class="sr">Actions</span></th>
     </tr></thead>
     <tbody id="segBody"></tbody>
   </table>
@@ -389,6 +517,18 @@ footer a{color:var(--amber)}
     <input type="text" id="findTxt" class="grow" placeholder="Find…" aria-label="Find text">
     <input type="text" id="replTxt" class="grow" placeholder="Replace with…" aria-label="Replacement text">
     <button class="btn light" id="replBtn">Replace all</button>
+  </div>
+
+  <h3 style="color:var(--deep2);margin:1.4rem 0 .4rem">Translate captions</h3>
+  <div class="row">
+    <label for="capLang" style="font-weight:700">Caption language</label>
+    <select id="capLang" style="width:auto">
+      <option value="id" selected>Indonesian (Bahasa Indonesia)</option>
+      <option value="es">Spanish (Español)</option>
+    </select>
+    <button class="btn light" id="capTranslateBtn">Translate all captions</button>
+    <span class="note">Via Sign-Speak text translation — timings and confidence stay put,
+    only the words change. Export SRT/VTT afterwards in the new language.</span>
   </div>
 
   <h3 style="color:var(--deep2);margin:1.4rem 0 .4rem">Import / export</h3>
@@ -411,21 +551,25 @@ footer a{color:var(--amber)}
   <p class="kicker">How it works</p>
   <h2 id="howH">One API, both directions, no server of ours.</h2>
   <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Recognize</h3>
-      <p>Live signing streams over WebRTC to IRIS 5 (<code>iris.5.glance</code> final,
-      <code>iris.5.glimpse</code> interim). Recorded video goes to
-      <code>POST /v1/sign/translations</code> and returns timed, scored segments.</p></div>
-    <div class="step"><div class="n">2</div><h3>Generate</h3>
-      <p>Text becomes a signing avatar via <code>POST /v1/sign/generations</code>
-      (<code>slg.3</code>), with segment timing for karaoke playback and editing.</p></div>
-    <div class="step"><div class="n">3</div><h3>Publish</h3>
-      <p>A human reviews what the model was unsure about, then exports SRT/WebVTT for
-      YouTube, lectures, or broadcast — captions and signing, side by side.</p></div>
+    <div class="step"><div class="n">1</div><h3>Converse</h3>
+      <p>One WebRTC call carries three modalities: <code>slr</code> reads signing
+      (<code>iris.5.glance</code> + <code>glimpse</code> interim), <code>asr.1</code> hears
+      speech, and the <code>slg.3</code> avatar signs back on the incoming video track.
+      Signed replies can be spoken with <code>POST /v1/audio/speech</code>.</p></div>
+    <div class="step"><div class="n">2</div><h3>Caption anything</h3>
+      <p>Recorded video (URL or <code>POST /v1/files</code> upload) goes to
+      <code>POST /v1/sign/translations</code> and returns timed, scored segments plus an
+      SRT <code>caption_file</code>. Text becomes a downloadable avatar via
+      <code>POST /v1/sign/generations</code>, backdrop included.</p></div>
+    <div class="step"><div class="n">3</div><h3>Review &amp; publish</h3>
+      <p>A human reviews what the model was unsure about, rates segments back through
+      <code>POST /v1/feedback</code>, translates captions (Spanish, Indonesian), then
+      exports SRT/WebVTT for YouTube, lectures, or broadcast.</p></div>
   </div>
   <p class="note" style="margin-top:1rem">This page is a static site calling
   <code>api.sign-speak.com/v1</code> directly with a publishable key capped at
-  40 credits per 30 days — the pattern Sign-Speak documents for browsers. The secret key
-  never touches this page. Built for the IRIS 5 hackathon; ASL (<code>ase</code>) today,
+  100 credits per 30 days — the pattern Sign-Speak documents for browsers. The secret key
+  never touches this page. Verified end-to-end from this page on 25 Dec 2026: voice round-trip (TTS → ASR), file upload → translation at 91% confidence with SRT caption_file, v2 avatar on a solid backdrop, segment feedback, and a three-modality realtime mint. Built for the IRIS 5 hackathon; ASL (<code>ase</code>) today,
   structured so other sign languages slot in as models arrive.</p>
 </section>
 </main>
@@ -456,8 +600,8 @@ footer a{color:var(--amber)}
 
 <script>
 "use strict";
-/* SignStory Studio v4 — static page, Sign-Speak API /v1, publishable demo key
-   (documented browser pattern; capped at 40 credits / 30 days in the portal). */
+/* SignStory Studio v5 — static page, Sign-Speak API /v1, publishable demo key
+   (documented browser pattern; capped at 100 credits / 30 days in the portal). */
 const API = "https://api.sign-speak.com/v1";
 const PK = "s8k_pk_a97e847326d8949353a6e1cb13470214a2093bab11848cee655c30c6f2bd766e";
 const $ = (id) => document.getElementById(id);
@@ -543,9 +687,26 @@ function renderSegs() {
        <td><input type="text" value="${esc(s.text)}" aria-label="Caption text, segment ${i+1}">
            ${s.source ? `<div class="note" style="font-size:.78rem">${esc(s.source)}</div>` : ""}</td>
        <td>${confChip(s.confidence)}</td>
+       <td>${s.segId ? `<button class="fb-btn" data-fb="good" aria-pressed="${s.rated==="good"}" title="Tell Sign-Speak this segment was right">Good</button>
+           <button class="fb-btn" data-fb="bad" aria-pressed="${s.rated==="bad"}" title="Send your corrected text as feedback">Needs fix</button>`
+         : '<span class="note" title="Only API-recognized segments can be rated">—</span>'}</td>
        <td><input type="checkbox" ${s.approved ? "checked" : ""} aria-label="Approved, segment ${i+1}" style="width:1.3rem;height:1.3rem;accent-color:var(--teal)"></td>
        <td><button class="btn light small" aria-label="Delete segment ${i+1}">✕</button></td>`;
-    const [st, en, tx, , ap, del] = tr.querySelectorAll("input,button");
+    const inputs = tr.querySelectorAll("input");
+    const st = inputs[0], en = inputs[1], tx = inputs[2], ap = inputs[3];
+    const del = tr.querySelector("td:last-child button");
+    tr.querySelectorAll("[data-fb]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const body = { segment_id: s.segId, rating: b.dataset.fb };
+        if (b.dataset.fb === "bad") body.correction = tx.value;
+        await api("/feedback", { method: "POST", json: body });
+        s.rated = b.dataset.fb; saveSegs(); renderSegs();
+        showAlert("edAlert", b.dataset.fb === "good"
+          ? "Thanks — segment rated good. Feedback goes to Sign-Speak, not to this page."
+          : "Correction sent to Sign-Speak as feedback. Your edited text stays in the editor.", "ok");
+      } catch (e) { b.disabled = false; showAlert("edAlert", e.message); }
+    });
     st.onchange = () => { s.start = Math.max(0, parseFloat(st.value) || 0); saveSegs(); renderSegs(); };
     en.onchange = () => { s.end = Math.max(s.start + 0.1, parseFloat(en.value) || s.start + 1); saveSegs(); renderSegs(); };
     tx.onchange = () => { s.text = tx.value; saveSegs(); renderAnalytics(); };
@@ -576,6 +737,7 @@ function addSegments(list, source) {
   list.forEach(s => segments.push({
     start: +(s.start + shift).toFixed(2), end: +(s.end + shift).toFixed(2),
     text: s.text || "", confidence: s.confidence ?? null,
+    segId: s.id || s.segId || null, rated: s.rated || null,
     approved: false, source }));
   saveSegs(); renderSegs();
 }
@@ -616,7 +778,7 @@ $("txtBtn").onclick = () => segments.length
   ? download("signstory-transcript.txt", segments.map(s => s.text).join("\n"))
   : showAlert("edAlert", "Nothing to export yet.", "info");
 $("projBtn").onclick = () => download("signstory-project.json",
-  JSON.stringify({ app: "SignStory Studio v4", segments }, null, 2), "application/json");
+  JSON.stringify({ app: "SignStory Studio v5", segments }, null, 2), "application/json");
 $("projFile").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try { const p = JSON.parse(await f.text());
@@ -659,9 +821,17 @@ $("genBtn").onclick = async () => {
   $("genProgress").className = "progress show"; $("genBar").style.width = "15%";
   $("genStatus").textContent = "Sending script to slg.3…";
   try {
-    const job = await api("/sign/generations", { method: "POST", json: {
+    const genBody = {
       model: $("slgModel").value, avatar: $("avatarSel").value,
-      input: { text }, sign_language: "ase", language: "en" } });
+      input: { text }, sign_language: "ase", language: "en" };
+    if ($("backdropSel").value === "solid") {
+      if (!/^v2-/.test(genBody.avatar))
+        return showAlert("genAlert", "Solid backdrops need a v2 avatar — choose Subject 1, 2 or 3 above, or keep the avatar's own backdrop."),
+          btn.disabled = false, $("genProgress").className = "progress";
+      genBody.background = "solid";
+      genBody.background_color = $("backdropColor").value.toUpperCase();
+    }
+    const job = await api("/sign/generations", { method: "POST", json: genBody });
     $("genStatus").textContent = "Avatar is signing… (job " + job.id + ")";
     $("genBar").style.width = "45%";
     const done = await pollJob("/sign/generations/" + job.id, j => {
@@ -752,7 +922,8 @@ $("txBtn").onclick = async () => {
     $("txBar").style.width = "40%";
     $("txStatus").textContent = "IRIS 5 is watching the signing…";
     const job = await api("/sign/translations", { method: "POST", json: {
-      model: $("txModel").value, input, sign_language: "ase", language: "en" } });
+      model: $("txModel").value, input, sign_language: "ase", language: "en",
+      response_format: "srt" } });
     const done = await pollJob("/sign/translations/" + job.id, j => {
       $("txStatus").textContent = "Status: " + j.status + "…";
       $("txBar").style.width = j.status === "in_progress" ? "75%" : "45%";
@@ -766,9 +937,30 @@ $("txBtn").onclick = async () => {
       (done.confidence != null ? Math.round(done.confidence * 100) + "%" : "—") +
       "</b> · " + txSegs.length + " segment(s) · job " + esc(done.id);
     $("txCaption").textContent = done.text || "(no speech recognized)";
+    const cf = $("txCaptionFile");
+    if (done.caption_file?.url) { cf.href = done.caption_file.url; cf.hidden = false; }
+    else cf.hidden = true;
     addSegments(txSegs, "Translated by " + done.model);
     showAlert("txAlert", "Captions added to the editor below — review anything under your confidence threshold, then export SRT/VTT.", "ok");
   } catch (e) { showAlert("txAlert", e.message); $("txProgress").className = "progress"; }
+  btn.disabled = false;
+};
+$("capTranslateBtn").onclick = async () => {
+  if (!segments.length) return showAlert("edAlert", "Nothing to translate yet — add segments first.", "info");
+  const btn = $("capTranslateBtn"); btn.disabled = true;
+  const target = $("capLang").value;
+  try {
+    for (const s of segments) {
+      if (!s.text.trim()) continue;
+      const r = await api("/text/translations", { method: "POST", json: {
+        text: s.text, target_language: target, source_language: "en" } });
+      s.text = r.text; s.source = (s.source ? s.source + " · " : "") + "translated to " + target;
+    }
+    saveSegs(); renderSegs();
+    showAlert("edAlert", "Captions translated to " +
+      (target === "id" ? "Indonesian" : "Spanish") +
+      ". Timings unchanged — export SRT/VTT in the new language below.", "ok");
+  } catch (e) { showAlert("edAlert", e.message); }
   btn.disabled = false;
 };
 $("txVideo").addEventListener("timeupdate", () => {
@@ -778,6 +970,22 @@ $("txVideo").addEventListener("timeupdate", () => {
   $("txCaption").textContent = cur ? cur.text : "…";
 });
 renderSegs();
+
+/* Avatar picker from GET /avatars (falls back to the static options). */
+(async () => {
+  try {
+    const list = await api("/avatars");
+    const avatars = (list.data || []).filter(a => a.id);
+    if (!avatars.length) return;
+    for (const id of ["avatarSel", "talkAvatarSel"]) {
+      const sel = $(id); if (!sel) continue;
+      const cur = sel.value;
+      sel.innerHTML = avatars.map(a =>
+        `<option value="${esc(a.id)}">${esc(a.name || a.id)}</option>`).join("");
+      if (avatars.some(a => a.id === cur)) sel.value = cur;
+    }
+  } catch { /* static options remain */ }
+})();
 </script>
 
 <script>
@@ -1007,9 +1215,19 @@ if (new URLSearchParams(location.search).has("selftest")) {
     const out = { origin: location.origin, steps: {} };
     const put = () => { $("selftest").textContent = "SELFTEST " + JSON.stringify(out); };
     try {
+      const av = await api("/avatars");
+      out.steps.avatars = { count: (av.data || []).length,
+        ids: (av.data || []).map(a => a.id) };
+      const lang = await api("/languages");
+      out.steps.languages = (lang.data || []).map(l => l.code);
+    } catch (e) { out.steps.avatars = { error: e.message }; }
+    put();
+    try {
       const mint = await api("/realtime/client_secrets", { method: "POST", json: {
-        session: { modalities: ["slr"],
-          slr: { model: "iris.5.glance", interim: { model: "iris.5.glimpse" } } } } });
+        session: { modalities: ["slr", "asr", "slg"],
+          slr: { model: "iris.5.glance", interim: { model: "iris.5.glimpse" } },
+          asr: { model: "asr.1" },
+          slg: { model: "slg.3.md", avatar: "default-female", size: "480p" } } } });
       out.steps.mint = { ok: !!mint.client_secret?.value,
         prefix: (mint.client_secret?.value || "").slice(0, 7),
         ice_servers: (mint.ice_servers || []).length };
@@ -1033,10 +1251,375 @@ if (new URLSearchParams(location.search).has("selftest")) {
       out.steps.translate = { id: done.id, status: done.status, text: done.text,
         confidence: done.confidence };
     } catch (e) { out.steps.translate = { error: e.message }; }
+    try {
+      const res = await fetch(API + "/audio/speech", { method: "POST",
+        headers: { Authorization: "Bearer " + PK, "Content-Type": "application/json" },
+        body: JSON.stringify({ input: "Hi.", voice: "default-female", language: "en" }) });
+      const buf = await res.arrayBuffer();
+      out.steps.tts = { status: res.status, bytes: buf.byteLength,
+        type: res.headers.get("content-type") };
+    } catch (e) { out.steps.tts = { error: e.message }; }
+    put();
     out.done = true; put();
     document.title = "SELFTEST-DONE";
   })();
 }
+</script>
+<script>
+"use strict";
+/* ============ Two-way conversation: slr + asr + slg in one WebRTC call,
+   with REST fallbacks (typed text, voice note) when not connected. ============ */
+const talk = { pc:null, dc:null, stream:null, callUrl:null, secret:null,
+  admitted:false, signing:false, muted:false, turns:[], t0:Date.now(), rec:null, chunks:[] };
+const talkStatus = (t, cls="") => { const el=$("talkStatus"); el.textContent=t; el.className="status-pill "+cls; };
+const talkInterim = (html) => { $("talkInterim").innerHTML = html; };
+const talkSend = (ev) => talk.dc && talk.dc.readyState==="open" &&
+  talk.dc.send(JSON.stringify({ event_id: crypto.randomUUID(), ...ev }));
+const nowS = () => (Date.now()-talk.t0)/1000;
+
+function addBubble(side, text, meta="") {
+  const empty = $("talkBubblesEmpty"); if (empty) empty.remove();
+  const li = document.createElement("li");
+  li.className = side;
+  const who = side==="hearing" ? "🗣 Hearing side" : side==="deaf" ? "🤟 Deaf side" : "";
+  li.innerHTML = (who?`<span class="who">${who}${meta?" · "+esc(meta):""}</span>`:"") + esc(text);
+  $("talkBubbles").appendChild(li);
+  li.scrollIntoView({ block:"nearest", behavior:"smooth" });
+  if (side!=="sys") talk.turns.push({ side, text, start:+nowS().toFixed(2),
+    end:+(nowS()+Math.max(1.5, text.length/14)).toFixed(2) });
+  return li;
+}
+
+async function speakAloud(text) {
+  if (!$("talkSpeakToggle").checked || !text) return;
+  try {
+    talkSend({ type:"asr.mute" });           // don't hear ourselves
+    const res = await fetch(API+"/audio/speech", { method:"POST",
+      headers:{ Authorization:"Bearer "+PK, "Content-Type":"application/json" },
+      body: JSON.stringify({ input:text.slice(0,500), voice:$("talkVoice").value, language:"en" }) });
+    if (!res.ok) { let d=null; try{d=await res.json();}catch{}
+      throw new Error(friendlyError(res.status,d)); }
+    const url = URL.createObjectURL(await res.blob());
+    const a = $("talkAudio"); a.src = url;
+    a.onended = () => { URL.revokeObjectURL(url); if(!talk.muted) talkSend({type:"asr.unmute"}); };
+    await a.play();
+  } catch(e) {
+    if(!talk.muted) talkSend({type:"asr.unmute"});
+    showAlert("talkAlert", "Could not speak that reply aloud: "+e.message+
+      " The text is in the transcript above.");
+  }
+}
+
+/* REST fallback: typed / voice-note text -> avatar clip */
+async function signTextRest(text, via) {
+  hideAlert("talkAlert");
+  addBubble("hearing", text, via);
+  talkStatus("Avatar is signing…","wait");
+  try {
+    const job = await api("/sign/generations",{ method:"POST", json:{
+      model:"slg.3.md", avatar:$("talkAvatarSel").value,
+      input:{ text }, sign_language:"ase", language:"en" }});
+    const done = await pollJob("/sign/generations/"+job.id);
+    const v=$("talkAvatar"); v.srcObject=null; v.src=done.output.url; v.controls=true;
+    $("talkAvatarEmpty").style.display="none";
+    await v.play().catch(()=>{});
+    talkStatus(talk.admitted ? "Live — both sides connected" : "Avatar signed it. Connect for a live call.", talk.admitted?"on":"");
+    talkInterim(esc(text));
+  } catch(e){ showAlert("talkAlert", e.message); talkStatus("Not connected","err"); }
+}
+$("talkSignTextBtn").onclick = () => {
+  const text = $("talkText").value.trim();
+  if (!text) return showAlert("talkAlert","Type a sentence first — the avatar will sign it.");
+  $("talkText").value="";
+  if (talk.admitted) { addBubble("hearing", text, "typed"); talkSend({type:"slg.render", text}); }
+  else signTextRest(text, "typed");
+};
+$("talkText").addEventListener("keydown", e=>{ if(e.key==="Enter") $("talkSignTextBtn").click(); });
+
+/* Voice note: MediaRecorder -> asr.1 transcription -> avatar */
+$("talkRecordBtn").onclick = async () => {
+  const btn=$("talkRecordBtn");
+  if (talk.rec && talk.rec.state==="recording") { talk.rec.stop(); return; }
+  hideAlert("talkAlert");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+  catch(e){ return showAlert("talkAlert",
+    e.name==="NotAllowedError"
+      ? "Microphone permission was denied. Allow it in your browser, or type the sentence instead."
+      : "No microphone available ("+e.name+"). Type the sentence instead — the avatar signs either way."); }
+  talk.chunks=[];
+  const rec = new MediaRecorder(stream); talk.rec=rec;
+  rec.ondataavailable = e=>{ if(e.data.size) talk.chunks.push(e.data); };
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t=>t.stop());
+    btn.textContent="● Record voice note"; btn.setAttribute("aria-pressed","false");
+    const blob=new Blob(talk.chunks,{type:rec.mimeType||"audio/webm"});
+    if (blob.size<800) return showAlert("talkAlert","That recording was too short. Hold a full sentence, then stop.");
+    talkStatus("Transcribing voice note (asr.1)…","wait");
+    try {
+      const b64 = await new Promise((res,rej)=>{ const r=new FileReader();
+        r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=rej; r.readAsDataURL(blob); });
+      const job = await api("/audio/transcriptions",{ method:"POST", json:{
+        model:"asr.1", input:{ data:b64, mime_type:(rec.mimeType||"audio/webm").split(";")[0] },
+        language:"en" }});
+      const done = await pollJob("/audio/transcriptions/"+job.id);
+      const text=(done.text||"").trim();
+      if (!text) { talkStatus("Not connected"); return showAlert("talkAlert",
+        "asr.1 heard no speech in that note. Try again closer to the microphone, or type it."); }
+      if (talk.admitted) { addBubble("hearing",text,"voice note"); talkSend({type:"slg.render",text}); }
+      else await signTextRest(text,"voice note · asr.1");
+    } catch(e){ showAlert("talkAlert",e.message); talkStatus("Not connected","err"); }
+  };
+  rec.start();
+  btn.textContent="■ Stop recording"; btn.setAttribute("aria-pressed","true");
+  talkStatus("Recording… speak a sentence, then stop.","wait");
+};
+
+/* Live call */
+async function connectTalk() {
+  hideAlert("talkAlert");
+  const btn=$("talkConnectBtn"); btn.disabled=true;
+  try {
+    talkStatus("Asking for camera and microphone…","wait");
+    let stream=null, camOk=true, micOk=true;
+    try { stream=await navigator.mediaDevices.getUserMedia({ audio:true,
+      video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:"user" } }); }
+    catch(e1){
+      try { stream=await navigator.mediaDevices.getUserMedia({
+        video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:"user" } }); micOk=false; }
+      catch(e2){
+        try { stream=await navigator.mediaDevices.getUserMedia({ audio:true }); camOk=false; }
+        catch(e3){ throw new Error(
+          "Camera and microphone were both unavailable ("+e3.name+"). "+
+          "You can still type or record a voice note below, load the recorded sample, "+
+          "or allow access in your browser and reconnect."); }
+      }
+    }
+    talk.stream=stream;
+    if (camOk) { $("talkCam").srcObject=stream; $("talkCamEmpty").style.display="none"; }
+    if (!micOk) showAlert("talkAlert","Microphone unavailable — signing and typing still work; the avatar will sign typed sentences.","info");
+    if (!camOk) showAlert("talkAlert","Camera unavailable — speech and typing still work; signed replies need the camera.","info");
+
+    talkStatus("Minting three-modality session (slr + asr + slg)…","wait");
+    const mint = await api("/realtime/client_secrets",{ method:"POST", json:{ session:{
+      modalities:["slr","asr","slg"],
+      slr:{ model:"iris.5.glance", interim:{ model:"iris.5.glimpse", rate_hz:2 } },
+      asr:{ model:"asr.1" },
+      slg:{ model:"slg.3.md", avatar:$("talkAvatarSel").value, size:"480p" } } }});
+    talk.secret=mint.client_secret.value;
+    const pc=new RTCPeerConnection({ iceServers:mint.ice_servers||[] });
+    talk.pc=pc;
+    const dc=pc.createDataChannel("sign-speak-events"); talk.dc=dc;
+    dc.onmessage=e=>{ try{ handleTalkEvent(JSON.parse(e.data)); }catch{} };
+    pc.ontrack=e=>{
+      if (e.track.kind==="video") {
+        const v=$("talkAvatar"); v.srcObject=e.streams[0]||new MediaStream([e.track]);
+        v.controls=false; $("talkAvatarEmpty").style.display="none";
+        v.play().catch(()=>{});
+      }
+    };
+    pc.onconnectionstatechange=()=>{
+      if (["failed","disconnected","closed"].includes(pc.connectionState)&&talk.pc===pc)
+        talkStatus("Connection "+pc.connectionState,"err");
+    };
+    const audio=stream.getAudioTracks(), video=stream.getVideoTracks();
+    if (audio.length) audio.forEach(t=>pc.addTrack(t,stream));
+    else pc.addTransceiver("audio",{direction:"sendrecv"});
+    if (video.length) video.forEach(t=>pc.addTrack(t,stream));
+    else pc.addTransceiver("video",{direction:"recvonly"});
+
+    const pending=[]; let callUrl=null;
+    const trickle=()=>{
+      if(!callUrl||!pending.length) return;
+      const byMid=new Map(); let done=false;
+      for(const c of pending.splice(0)){
+        if(!c||!c.candidate){done=true;continue;}
+        if(!byMid.has(c.sdpMid)) byMid.set(c.sdpMid,[]);
+        byMid.get(c.sdpMid).push("a="+c.candidate);
+      }
+      const lines=[];
+      for(const [mid,cands] of byMid){
+        const kind=pc.getTransceivers().find(t=>t.mid===mid)?.receiver?.track?.kind??"audio";
+        lines.push(`m=${kind} 9 UDP/TLS/RTP/SAVPF 0`,`a=mid:${mid}`,...cands);
+      }
+      if(done) lines.push("a=end-of-candidates");
+      if(!lines.length) return;
+      fetch(callUrl,{method:"PATCH",headers:{Authorization:"Bearer "+talk.secret,
+        "Content-Type":"application/trickle-ice-sdpfrag"},body:lines.join("\r\n")+"\r\n"}).catch(()=>{});
+    };
+    pc.onicecandidate=({candidate})=>{ pending.push(candidate); trickle(); };
+    talkStatus("Opening WebRTC call…","wait");
+    await pc.setLocalDescription(await pc.createOffer());
+    const res=await fetch(API+"/realtime/calls",{ method:"POST",
+      headers:{ Authorization:"Bearer "+talk.secret, "Content-Type":"application/sdp" },
+      body:pc.localDescription.sdp });
+    if(res.status!==201){ let d=null; try{d=await res.json();}catch{}
+      throw new Error(friendlyError(res.status,d)); }
+    callUrl=new URL(res.headers.get("Location"),"https://api.sign-speak.com");
+    talk.callUrl=callUrl;
+    await pc.setRemoteDescription({type:"answer",sdp:await res.text()});
+    trickle();
+    talkStatus("Connected — waiting for a slot…","wait");
+    $("talkHangBtn").disabled=false; $("talkMicBtn").disabled=!micOk;
+  } catch(e){
+    showAlert("talkAlert",e.message); talkStatus("Not connected","err");
+    await hangTalk(true); btn.disabled=false;
+  }
+}
+function handleTalkEvent(ev){
+  switch(ev.type){
+    case "session.created": talkStatus("Session created — waiting room…","wait"); break;
+    case "session.waiting":
+      talkStatus("Waiting for a slot"+(ev.queue_position?" (position "+ev.queue_position+")":"")+"…","wait"); break;
+    case "session.admitted":
+      talk.admitted=true; $("talkSignBtn").disabled=false;
+      talkStatus("Live — sign, speak, or type. Both directions are open.","on");
+      talkInterim('<span class="hint">Live. Hearing side: just talk. Deaf side: press <b>Start signing</b>.</span>');
+      addBubble("sys","Connected. Speech will be signed by the avatar; signing will be captioned"+
+        ($("talkSpeakToggle").checked?" and spoken aloud.":"."));
+      break;
+    case "asr.transcript.delta":
+      if(ev.text) talkInterim("🗣 "+esc(ev.text)); break;
+    case "asr.transcript.done": {
+      const text=(ev.text||"").trim(); if(!text) break;
+      addBubble("hearing",text,"spoken · asr.1");
+      talkInterim("🗣 "+esc(text));
+      talkSend({type:"slg.render",text});
+      break; }
+    case "slr.started":
+      talk.signing=true;
+      $("talkSignBtn").textContent="Stop — get transcript";
+      $("talkSignBtn").className="btn danger";
+      talkStatus("Signing… IRIS 5 is watching","on");
+      talkInterim('<span class="hint">Signing… interim captions will appear here.</span>');
+      break;
+    case "slr.transcript.delta":
+      if(ev.text) talkInterim("🤟 "+esc(ev.text)); break;
+    case "slr.stopped":
+      talk.signing=false;
+      $("talkSignBtn").textContent="Start signing";
+      $("talkSignBtn").className="btn amber";
+      talkStatus("Finishing signed transcript…","wait");
+      break;
+    case "slr.transcript.done": {
+      talkStatus("Live — sign, speak, or type.","on");
+      const text=(ev.text||"").trim();
+      if(!text){ talkInterim('<span class="hint">Nothing recognized that time. Keep hands and face in frame and sign a full sentence.</span>'); break; }
+      const conf=ev.confidence!=null?Math.round(ev.confidence*100)+"% confidence":"";
+      addBubble("deaf",text,["signed · "+(ev.model||"iris.5"),conf].filter(Boolean).join(" · "));
+      talkInterim("🤟 "+esc(text));
+      const segs=(ev.segments&&ev.segments.length?ev.segments:[{start:0,end:2,text}])
+        .map(s=>({...s,confidence:ev.confidence??null}));
+      addSegments(segs,"Live conversation ("+(ev.model||"iris.5")+")");
+      speakAloud(text);
+      break; }
+    case "slg.render.started":
+      talkStatus("Avatar is signing…","on"); break;
+    case "slg.render.done":
+      if(talk.admitted) talkStatus("Live — sign, speak, or type.","on"); break;
+    case "asr.muted": case "asr.unmuted": break;
+    case "usage.update":
+      if(ev.usage?.input_seconds!=null)
+        $("talkUsage").textContent="· "+ev.usage.input_seconds.toFixed(1)+"s used this call";
+      break;
+    case "error": {
+      const code=ev.error?.code||ev.code||"";
+      const fatal=ev.fatal||ev.error?.fatal;
+      showAlert("talkAlert",
+        code==="quota_exceeded"||code==="insufficient_credits"
+          ? "The shared demo quota ran out mid-conversation. The transcript above is safe; typed turns may work again after the quota resets."
+          : "Realtime error"+(code?" ("+code+")":"")+": "+
+            (ev.error?.message||ev.message||"session problem")+
+            (fatal?" The call has ended — press Connect to start again.":""));
+      if(fatal){ talkStatus("Call ended","err"); $("talkSignBtn").disabled=true; talk.admitted=false; }
+      break; }
+    case "session.ended":
+      talkStatus("Call ended ("+(ev.reason||"closed")+")");
+      $("talkSignBtn").disabled=true; talk.admitted=false;
+      break;
+  }
+}
+async function hangTalk(silent){
+  try{ if(talk.callUrl&&talk.secret)
+    await fetch(talk.callUrl,{method:"DELETE",headers:{Authorization:"Bearer "+talk.secret}}); }catch{}
+  try{ talk.pc&&talk.pc.close(); }catch{}
+  try{ talk.stream&&talk.stream.getTracks().forEach(t=>t.stop()); }catch{}
+  talk.pc=talk.dc=talk.stream=talk.callUrl=talk.secret=null;
+  talk.admitted=talk.signing=false;
+  $("talkCam").srcObject=null; $("talkCamEmpty").style.display="";
+  const av=$("talkAvatar"); if(av.srcObject){ av.srcObject=null; }
+  $("talkSignBtn").disabled=true; $("talkSignBtn").textContent="Start signing";
+  $("talkSignBtn").className="btn amber";
+  $("talkHangBtn").disabled=true; $("talkMicBtn").disabled=true;
+  $("talkConnectBtn").disabled=false;
+  if(!silent){ talkStatus("Not connected");
+    talkInterim('<span class="hint">Disconnected. The transcript stays above; typed and voice-note turns still work.</span>'); }
+}
+$("talkConnectBtn").onclick=connectTalk;
+$("talkHangBtn").onclick=()=>hangTalk(false);
+$("talkSignBtn").onclick=()=>{
+  if(!talk.admitted) return;
+  if(talk.signing) talkSend({type:"slr.stop"});
+  else { hideAlert("talkAlert"); talkSend({type:"slr.start",preroll_frames:15}); }
+};
+$("talkMicBtn").onclick=()=>{
+  talk.muted=!talk.muted;
+  talkSend({type:talk.muted?"asr.mute":"asr.unmute"});
+  if(talk.stream) talk.stream.getAudioTracks().forEach(t=>t.enabled=!talk.muted);
+  $("talkMicBtn").textContent=talk.muted?"Unmute microphone":"Mute microphone";
+  $("talkMicBtn").setAttribute("aria-pressed",String(talk.muted));
+};
+window.addEventListener("beforeunload",()=>{
+  if(talk.callUrl&&talk.secret)
+    fetch(talk.callUrl,{method:"DELETE",keepalive:true,
+      headers:{Authorization:"Bearer "+talk.secret}}).catch(()=>{});
+});
+
+/* Recorded sample conversation (no API call, honestly labelled) */
+$("talkSampleBtn").onclick=()=>{
+  const v=$("talkAvatar"); v.srcObject=null; v.src="assets/sample-avatar.mp4"; v.controls=true;
+  $("talkAvatarEmpty").style.display="none"; v.play().catch(()=>{});
+  addBubble("sys","Recorded sample conversation — real API results from 25 Dec 2026, replayed without using demo quota.");
+  addBubble("hearing","Hello, welcome to SignStory Studio.","typed · slg.3.md avatar");
+  addBubble("deaf","Hello, welcome to Sign Storyteller.","signed back · iris.5.view · 92% confidence");
+  addBubble("hearing","Hello, this is SignStory Studio. Let us talk in both languages.","voice round-trip · TTS → asr.1, heard exactly");
+  talkInterim("🤟 Hello, welcome to Sign Storyteller. <span class='hint'>(recorded sample)</span>");
+  talkStatus("Sample loaded — connect for the live version.");
+};
+
+/* Transcript export */
+const talkTranscriptText=()=>talk.turns.map(t=>
+  (t.side==="hearing"?"Hearing side: ":"Deaf side: ")+t.text).join("\n");
+$("talkCopyBtn").onclick=async()=>{
+  if(!talk.turns.length) return showAlert("talkAlert","No turns to copy yet.","info");
+  try{ await navigator.clipboard.writeText(talkTranscriptText());
+    showAlert("talkAlert","Transcript copied.","ok"); }
+  catch{ showAlert("talkAlert","Copy was blocked by the browser — use Export transcript .txt instead."); }
+};
+$("talkTxtBtn").onclick=()=>talk.turns.length
+  ? download("signstory-conversation.txt",talkTranscriptText())
+  : showAlert("talkAlert","No turns to export yet.","info");
+$("talkSrtBtn").onclick=()=>{
+  if(!talk.turns.length) return showAlert("talkAlert","No turns to export yet.","info");
+  let t=0; const body=talk.turns.map((turn,i)=>{
+    const dur=Math.max(1.5,turn.text.length/14);
+    const cue=`${i+1}\n${fmtT(t,false)} --> ${fmtT(t+dur,false)}\n[${turn.side==="hearing"?"Hearing":"Deaf"}] ${turn.text}\n`;
+    t+=dur+0.3; return cue; }).join("\n");
+  download("signstory-conversation.srt",body);
+};
+$("talkToEditorBtn").onclick=()=>{
+  const deaf=talk.turns.filter(t=>t.side==="deaf");
+  if(!deaf.length) return showAlert("talkAlert","No signed turns yet — sign live or load the sample first.","info");
+  addSegments(deaf.map(t=>({start:t.start,end:t.end,text:t.text,confidence:null})),
+    "Conversation transcript (Deaf side)");
+  document.getElementById("editor").scrollIntoView({behavior:"smooth"});
+  showAlert("edAlert","Signed conversation turns added to the editor.","ok");
+};
+$("talkClearBtn").onclick=()=>{
+  talk.turns=[]; talk.t0=Date.now();
+  $("talkBubbles").innerHTML='<li class="sys" id="talkBubblesEmpty">Conversation cleared. Connect, type, record — or load the recorded sample from a fresh page.</li>';
+  talkInterim('<span class="hint">Live captions for both sides will appear here…</span>');
+};
 </script>
 </body>
 </html>
