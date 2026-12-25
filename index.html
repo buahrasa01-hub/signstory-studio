@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignStory Studio — Sign in. Speak out. Publish both.</title>
+<meta name="description" content="A two-way sign-language caption studio powered by Sign-Speak IRIS 5: live ASL to text, text to signing avatar, video to editable captions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b3b5e'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23ffd166' font-family='sans-serif' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#10222e; --ink2:#3d5566; --bg:#f4f8fa; --card:#fff; --line:#d7e4ea;
+  --deep:#0b3b5e; --deep2:#072a44; --teal:#0e7c7b; --teal-d:#0a5f5e;
+  --amber:#ffd166; --amber-d:#8a5a00; --red:#b3261e; --green:#137333;
+  --radius:16px; --shadow:0 10px 30px rgba(7,42,68,.12);
+  --focus:#ff8f00;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--deep)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--deep);color:#fff;padding:.6rem 1rem;z-index:99}
+.skip:focus{left:0}
+header.top{position:sticky;top:0;z-index:50;background:rgba(7,42,68,.97);color:#fff}
+.top-in{max-width:1180px;margin:auto;display:flex;align-items:center;gap:1rem;padding:.65rem 1rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.12rem;color:#fff;text-decoration:none}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:var(--amber);color:var(--deep2);display:grid;place-items:center;font-weight:900}
+.logo small{display:block;font-weight:600;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#bcd7e6}
+nav.main{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap}
+nav.main a{color:#e6f2f8;text-decoration:none;padding:.45rem .7rem;border-radius:9px;font-weight:600;font-size:.95rem}
+nav.main a:hover{background:rgba(255,255,255,.14)}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#37d67a;margin-right:.35rem;box-shadow:0 0 0 3px rgba(55,214,122,.25)}
+.wrap{max-width:1180px;margin:auto;padding:0 1rem}
+.hero{background:linear-gradient(135deg,var(--deep2),var(--deep) 55%,#0d5a63);color:#fff}
+.hero-in{max-width:1180px;margin:auto;padding:2.6rem 1rem 2.2rem;display:grid;grid-template-columns:1.05fr .95fr;gap:2rem;align-items:center}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;font-weight:800;color:var(--amber);margin:0 0 .6rem}
+h1{font-size:clamp(2rem,4.6vw,3.3rem);line-height:1.08;margin:0 0 .8rem}
+h1 .hl{color:var(--amber)}
+.lede{font-size:1.13rem;color:#dceef7;margin:0 0 1.3rem;max-width:34rem}
+.cta-row{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:0;cursor:pointer;font:inherit;font-weight:700;
+  padding:.72rem 1.15rem;border-radius:12px;text-decoration:none;background:var(--teal);color:#fff;transition:transform .08s,background .15s}
+.btn:hover{background:var(--teal-d)}
+.btn:active{transform:translateY(1px)}
+.btn.amber{background:var(--amber);color:var(--deep2)}
+.btn.amber:hover{background:#ffc94d}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.btn.light{background:#e8f1f6;color:var(--deep)}
+.btn.light:hover{background:#d8e8f1}
+.btn.danger{background:var(--red)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.small{padding:.45rem .8rem;font-size:.92rem;border-radius:10px}
+.badges{display:flex;gap:.5rem;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);color:#eaf5fb;
+  padding:.3rem .65rem;border-radius:999px;font-size:.82rem;font-weight:700}
+.hero-media{background:#041c2e;border-radius:20px;padding:.7rem;box-shadow:var(--shadow)}
+.hero-media video{width:100%;border-radius:14px;display:block;background:#000;aspect-ratio:720/512;object-fit:cover}
+.caption-bar{margin-top:.6rem;background:#000;color:#fff;border-radius:10px;padding:.55rem .8rem;font-size:1.05rem;font-weight:600;min-height:2.6rem}
+.caption-bar .conf{float:right;background:var(--green);border-radius:999px;padding:.05rem .55rem;font-size:.8rem;margin-left:.6rem}
+.hero-note{color:#bcd7e6;font-size:.86rem;margin:.55rem .2rem 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:-1.4rem auto 0;position:relative;z-index:2}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.45rem;color:var(--deep)}
+.stat span{color:var(--ink2);font-size:.9rem}
+section.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+  padding:1.6rem;margin:1.6rem 0;scroll-margin-top:84px}
+.kicker{letter-spacing:.12em;text-transform:uppercase;font-size:.75rem;font-weight:800;color:var(--teal-d);margin:0}
+h2{font-size:clamp(1.5rem,3vw,2rem);margin:.25rem 0 .5rem;color:var(--deep2)}
+.sub{color:var(--ink2);margin:0 0 1.2rem;max-width:46rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.stage{background:#041c2e;border-radius:16px;overflow:hidden;position:relative}
+.stage video{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;background:#000}
+.stage .mirror{transform:scaleX(-1)}
+.stage-empty{position:absolute;inset:0;display:grid;place-items:center;color:#cfe6f2;text-align:center;padding:1rem;background:radial-gradient(circle at 50% 35%,#0d4a6e,#041c2e 75%)}
+.status-pill{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;padding:.35rem .8rem;border-radius:999px;background:#e8f1f6;color:var(--deep)}
+.status-pill.on{background:#e2f4e7;color:var(--green)}
+.status-pill.wait{background:#fff3d6;color:var(--amber-d)}
+.status-pill.err{background:#fbe7e5;color:var(--red)}
+.interim{margin-top:.9rem;background:#000;color:#fff;border-radius:12px;padding:.9rem 1rem;font-size:1.35rem;font-weight:650;min-height:4.2rem}
+.interim .hint{color:#9fb6c4;font-size:1rem;font-weight:500}
+.finals{list-style:none;margin:.9rem 0 0;padding:0;display:grid;gap:.55rem}
+.finals li{background:#f0f7fa;border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:.6rem .8rem}
+.finals .meta{color:var(--ink2);font-size:.82rem}
+label.f{display:block;font-weight:700;margin:.9rem 0 .35rem}
+textarea,input[type=text],input[type=url],select{width:100%;font:inherit;padding:.7rem .8rem;border:1.5px solid #b9cdd8;border-radius:11px;background:#fff;color:var(--ink)}
+textarea{min-height:7rem;resize:vertical}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.grow{flex:1 1 12rem}
+.note{color:var(--ink2);font-size:.92rem}
+.alert{display:none;border-radius:12px;padding:.8rem 1rem;margin-top:1rem;font-weight:600}
+.alert.show{display:block}
+.alert.err{background:#fbe7e5;color:#7a1712;border:1px solid #f0b8b3}
+.alert.ok{background:#e2f4e7;color:#0d5226;border:1px solid #a9dcbb}
+.alert.info{background:#e8f1f6;color:var(--deep);border:1px solid var(--line)}
+.progress{display:none;margin-top:1rem}
+.progress.show{display:block}
+.bar{height:10px;background:#e3edf2;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:8%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:999px;transition:width .5s}
+.karaoke{margin-top:.8rem;font-size:1.12rem;line-height:1.9}
+.karaoke .seg{padding:.1rem .3rem;border-radius:7px;cursor:pointer}
+.karaoke .seg.active{background:var(--amber);color:var(--deep2);font-weight:750}
+table.segs{width:100%;border-collapse:collapse;margin-top:1rem}
+table.segs th{text-align:left;color:var(--ink2);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;padding:.4rem}
+table.segs td{padding:.35rem;vertical-align:top;border-top:1px solid var(--line)}
+table.segs input[type=text]{padding:.45rem .55rem}
+table.segs .t{width:5.2rem}
+.conf-chip{font-weight:800;font-size:.85rem;padding:.15rem .5rem;border-radius:999px;background:#e2f4e7;color:var(--green);white-space:nowrap}
+.conf-chip.low{background:#fff3d6;color:var(--amber-d)}
+.conf-chip.bad{background:#fbe7e5;color:var(--red)}
+input[type=range]{accent-color:var(--teal)}
+.analytics{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1rem;color:var(--ink2)}
+.analytics b{color:var(--deep);font-size:1.15rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.step{background:#f0f7fa;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--deep);color:var(--amber);display:grid;place-items:center;font-weight:900;margin-bottom:.5rem}
+.step h3{margin:.2rem 0 .4rem;color:var(--deep2)}
+.step p{margin:0;color:var(--ink2)}
+footer{background:var(--deep2);color:#cfe6f2;margin-top:2.5rem}
+.foot-in{max-width:1180px;margin:auto;padding:2rem 1rem;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:1.5rem}
+footer h3{color:#fff;margin:.2rem 0 .6rem}
+footer a{color:var(--amber)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .foot-in{grid-template-columns:1fr}
+  section.panel{padding:1.1rem}
+  .interim{font-size:1.15rem}
+  table.segs .t{width:4.2rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#live">Skip to the live studio</a>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#top"><span class="mark" aria-hidden="true">S</span>
+      <span>SignStory Studio<small>Two-way sign captions</small></span></a>
+    <nav class="main" aria-label="Studio sections">
+      <a href="#live"><span class="live-dot" aria-hidden="true"></span>Live signing</a>
+      <a href="#avatar">Text to avatar</a>
+      <a href="#video">Video to captions</a>
+      <a href="#editor">Caption editor</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="hero-in">
+    <div>
+      <p class="eyebrow">Powered by Sign-Speak IRIS 5 · Live demo</p>
+      <h1>Sign in. Speak out.<br><span class="hl">Publish both.</span></h1>
+      <p class="lede">Millions of people sign. Almost no software understands them.
+      SignStory Studio turns live ASL into captions, turns your words into a signing
+      avatar, and turns any signed video into editable, exportable captions — in one
+      accessible studio, running on the real Sign-Speak API right now.</p>
+      <div class="cta-row">
+        <a class="btn amber" href="#live">Try live signing</a>
+        <a class="btn ghost" href="#avatar">Make the avatar sign</a>
+      </div>
+      <div class="badges" aria-label="Technology">
+        <span class="badge">IRIS 5 recognition</span>
+        <span class="badge">WebRTC realtime</span>
+        <span class="badge">slg.3 avatar</span>
+        <span class="badge">SRT / VTT export</span>
+      </div>
+    </div>
+    <figure class="hero-media" style="margin:0">
+      <video id="heroVideo" src="assets/sample-avatar.mp4" poster="assets/sample-poster.jpg"
+        controls playsinline preload="metadata"
+        aria-label="Sample: Sign-Speak avatar signing Hello, welcome to SignStory Studio"></video>
+      <figcaption class="caption-bar" id="heroCaption">
+        <span class="conf" title="IRIS 5 confidence on this clip">92% confident</span>
+        “Hello, welcome to Sign Storyteller.”
+      </figcaption>
+      <p class="hero-note">Real round-trip, recorded 25 Dec 2026: the avatar above was generated
+      from text by <b>slg.3.md</b>, then read back by <b>iris.5.view</b> — it heard
+      “Sign Storyteller”. That is the whole studio in one clip. Press play, then try it live below.</p>
+    </figure>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats" aria-label="What the studio does">
+    <div class="stat"><b>3 ways in</b><span>Live camera, typed text, or an existing signed video</span></div>
+    <div class="stat"><b>1 editor</b><span>Every result lands as timed, confidence-scored caption segments</span></div>
+    <div class="stat"><b>2 exports</b><span>Broadcast-ready SRT and WebVTT, plus project JSON</span></div>
+    <div class="stat"><b>0 installs</b><span>Runs in the browser. Camera video goes only to Sign-Speak</span></div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- ============ LIVE ============ -->
+<section class="panel" id="live" aria-labelledby="liveH">
+  <p class="kicker">1 · Live camera → captions</p>
+  <h2 id="liveH">Sign to your camera. Read yourself back.</h2>
+  <p class="sub">Realtime ASL recognition over WebRTC: <b>iris.5.glance</b> for the final
+  transcript, <b>iris.5.glimpse</b> for interim captions while you sign. Press
+  <b>Start signing</b>, sign a sentence, press <b>Stop</b> — the transcript lands in the
+  caption editor below, timed and confidence-scored.</p>
+  <div class="grid2">
+    <div>
+      <div class="stage">
+        <video id="camVideo" class="mirror" autoplay playsinline muted aria-label="Your camera preview"></video>
+        <div class="stage-empty" id="camEmpty">
+          <div>
+            <p style="font-size:2.2rem;margin:0" aria-hidden="true">🤟</p>
+            <p><b>Camera is off.</b><br>Nothing is recorded or sent anywhere<br>until you connect.</p>
+          </div>
+        </div>
+      </div>
+      <div class="interim" id="interim" aria-live="polite">
+        <span class="hint">Interim captions will appear here while you sign…</span>
+      </div>
+    </div>
+    <div>
+      <p><span class="status-pill" id="liveStatus" role="status">Not connected</span>
+         <span class="note" id="usageNote"></span></p>
+      <div class="row" style="margin-top:1rem">
+        <button class="btn" id="connectBtn">Connect camera</button>
+        <button class="btn amber" id="signBtn" disabled>Start signing</button>
+        <button class="btn light" id="hangBtn" disabled>Disconnect</button>
+      </div>
+      <label class="f" for="liveModel">Recognition model</label>
+      <select id="liveModel">
+        <option value="iris.5.glance" selected>iris.5.glance — balanced (recommended)</option>
+        <option value="iris.5.view">iris.5.view — more accurate, slower</option>
+        <option value="iris.5.gaze">iris.5.gaze — most accurate</option>
+      </select>
+      <p class="note"><b>Privacy:</b> your camera stream goes directly from this browser to
+      Sign-Speak over an encrypted WebRTC connection for recognition. This page stores
+      nothing; transcripts live only in your browser tab until you export them.
+      The demo key is capped, so if the shared quota runs out you will see an honest
+      message instead of a spinner.</p>
+      <div class="alert" id="liveAlert" role="alert"></div>
+      <h3 style="margin:1.2rem 0 .2rem;color:var(--deep2)">Transcripts this session</h3>
+      <ul class="finals" id="finals">
+        <li class="note" id="finalsEmpty" style="border-left-color:var(--line)">No transcripts yet — your signed sentences will appear here and in the editor.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AVATAR ============ -->
+<section class="panel" id="avatar" aria-labelledby="avatarH">
+  <p class="kicker">2 · Text → signing avatar</p>
+  <h2 id="avatarH">Write it. Watch it signed.</h2>
+  <p class="sub">Type a script and the <b>slg.3</b> avatar signs it as a downloadable MP4,
+  with timed segments you can karaoke-play and send to the editor. This is how a hearing
+  creator publishes in both languages: captions for one audience, signing for the other.</p>
+  <div class="grid2">
+    <div>
+      <label class="f" for="scriptText">Script to sign</label>
+      <textarea id="scriptText" maxlength="2000">Welcome to SignStory Studio. Sign to your camera, and publish in both languages.</textarea>
+      <p class="note"><span id="charCount"></span> · Short scripts generate in a few seconds.</p>
+      <div class="row">
+        <div class="grow">
+          <label class="f" for="avatarSel">Avatar</label>
+          <select id="avatarSel">
+            <option value="default-female" selected>Default female</option>
+            <option value="default-male">Default male</option>
+            <option value="v2-subject-3">Subject 3</option>
+          </select>
+        </div>
+        <div class="grow">
+          <label class="f" for="slgModel">Model</label>
+          <select id="slgModel">
+            <option value="slg.3.md" selected>slg.3.md — balanced</option>
+            <option value="slg.3.sm">slg.3.sm — faster</option>
+            <option value="slg.3.lg">slg.3.lg — largest (preview)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:1.1rem">
+        <button class="btn" id="genBtn">Generate signing avatar</button>
+        <button class="btn light" id="genSampleBtn" type="button">Load sample script</button>
+      </div>
+      <div class="progress" id="genProgress" aria-live="polite">
+        <div class="bar"><i id="genBar"></i></div>
+        <p class="note" id="genStatus">Queued…</p>
+      </div>
+      <div class="alert" id="genAlert" role="alert"></div>
+    </div>
+    <div>
+      <div class="stage">
+        <video id="avatarVideo" controls playsinline poster="assets/sample-poster.jpg"
+          aria-label="Generated signing avatar video"></video>
+      </div>
+      <div class="karaoke" id="karaoke" aria-label="Timed segments, click to seek">
+        <span class="note">Generated segments will appear here. Click one to jump the video to it.</span>
+      </div>
+      <div class="row" style="margin-top:.9rem">
+        <a class="btn light small" id="avatarDownload" href="#" download="signstory-avatar.mp4" hidden>Download MP4</a>
+        <button class="btn light small" id="avatarToEditor" disabled>Send segments to editor</button>
+      </div>
+      <p class="note">Download links from Sign-Speak expire after about an hour — download
+      promptly, or generate again.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section class="panel" id="video" aria-labelledby="videoH">
+  <p class="kicker">3 · Signed video → captions</p>
+  <h2 id="videoH">Caption the archive, not just the moment.</h2>
+  <p class="sub">Paste a public video URL or upload a clip. <b>iris.5.view</b> returns timed
+  segments with a confidence score, ready to review in the editor and export as SRT/VTT —
+  for lectures, meetings, family videos, and every signed recording that never got captions.</p>
+  <div class="grid2">
+    <div>
+      <label class="f" for="videoUrl">Public video URL (direct https link)</label>
+      <input type="url" id="videoUrl" placeholder="https://example.com/signed-talk.mp4" inputmode="url">
+      <label class="f" for="videoFile">…or upload a video file</label>
+      <input type="file" id="videoFile" accept="video/*" style="font:inherit">
+      <label class="f" for="txModel">Recognition model</label>
+      <select id="txModel">
+        <option value="iris.5.view" selected>iris.5.view — best short-utterance accuracy</option>
+        <option value="iris.5.glance">iris.5.glance — balanced</option>
+        <option value="iris.5.gaze">iris.5.gaze — most accurate</option>
+        <option value="iris.5.glimpse">iris.5.glimpse — fastest</option>
+      </select>
+      <div class="row" style="margin-top:1.1rem">
+        <button class="btn" id="txBtn">Translate to captions</button>
+        <button class="btn light" id="txSampleBtn" type="button">Try our sample clip</button>
+      </div>
+      <div class="progress" id="txProgress" aria-live="polite">
+        <div class="bar"><i id="txBar"></i></div>
+        <p class="note" id="txStatus">Queued…</p>
+      </div>
+      <div class="alert" id="txAlert" role="alert"></div>
+      <p class="note">URL inputs must be direct https links (share-page links that redirect
+      will fail — upload the file instead). Uploads go to Sign-Speak under this demo's key.</p>
+    </div>
+    <div>
+      <div class="stage">
+        <video id="txVideo" controls playsinline poster="assets/sample-poster.jpg"
+          aria-label="Video being captioned"></video>
+      </div>
+      <div class="caption-bar" id="txCaption" style="background:#000">
+        <span class="hint" style="color:#9fb6c4">Captions will play here in sync with the video.</span>
+      </div>
+      <p class="note" id="txMeta"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section class="panel" id="editor" aria-labelledby="editorH">
+  <p class="kicker">4 · Caption editor</p>
+  <h2 id="editorH">Review like an editor, export like a broadcaster.</h2>
+  <p class="sub">Every path above lands here. Segments below the confidence threshold are
+  flagged for review — fix the text, approve, and export. Nothing leaves your browser
+  until you download.</p>
+
+  <div class="row">
+    <label for="thresh" style="font-weight:700">Review below
+      <span id="threshLabel">75%</span> confidence</label>
+    <input type="range" id="thresh" min="50" max="95" value="75" step="5" style="flex:1 1 10rem">
+    <button class="btn light small" id="approveAllBtn">Approve all above threshold</button>
+    <button class="btn light small" id="addSegBtn">+ Add segment</button>
+  </div>
+
+  <div style="overflow-x:auto">
+  <table class="segs" aria-label="Caption segments">
+    <thead><tr>
+      <th scope="col">Start (s)</th><th scope="col">End (s)</th><th scope="col">Caption text</th>
+      <th scope="col">Confidence</th><th scope="col">Approved</th><th scope="col"><span class="sr">Actions</span></th>
+    </tr></thead>
+    <tbody id="segBody"></tbody>
+  </table>
+  </div>
+  <p class="note" id="segEmpty">No segments yet. Sign live, generate an avatar, translate a
+  video, import an SRT/VTT file — or load the recorded sample result:</p>
+  <div class="row">
+    <button class="btn light small" id="loadSampleSegs">Load recorded sample result (92%)</button>
+  </div>
+
+  <div class="analytics" id="analytics" aria-live="polite"></div>
+
+  <h3 style="color:var(--deep2);margin:1.4rem 0 .4rem">Find &amp; replace</h3>
+  <div class="row">
+    <input type="text" id="findTxt" class="grow" placeholder="Find…" aria-label="Find text">
+    <input type="text" id="replTxt" class="grow" placeholder="Replace with…" aria-label="Replacement text">
+    <button class="btn light" id="replBtn">Replace all</button>
+  </div>
+
+  <h3 style="color:var(--deep2);margin:1.4rem 0 .4rem">Import / export</h3>
+  <div class="row">
+    <label class="btn light small" for="capFile" style="cursor:pointer">Import SRT / VTT</label>
+    <input type="file" id="capFile" accept=".srt,.vtt,text/plain" class="sr">
+    <button class="btn small" id="srtBtn">Export SRT</button>
+    <button class="btn small" id="vttBtn">Export WebVTT</button>
+    <button class="btn light small" id="txtBtn">Export transcript</button>
+    <button class="btn light small" id="projBtn">Save project JSON</button>
+    <label class="btn light small" for="projFile" style="cursor:pointer">Open project</label>
+    <input type="file" id="projFile" accept=".json,application/json" class="sr">
+    <button class="btn light small" id="clearBtn">Clear editor</button>
+  </div>
+  <div class="alert" id="edAlert" role="alert"></div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="panel" aria-labelledby="howH">
+  <p class="kicker">How it works</p>
+  <h2 id="howH">One API, both directions, no server of ours.</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Recognize</h3>
+      <p>Live signing streams over WebRTC to IRIS 5 (<code>iris.5.glance</code> final,
+      <code>iris.5.glimpse</code> interim). Recorded video goes to
+      <code>POST /v1/sign/translations</code> and returns timed, scored segments.</p></div>
+    <div class="step"><div class="n">2</div><h3>Generate</h3>
+      <p>Text becomes a signing avatar via <code>POST /v1/sign/generations</code>
+      (<code>slg.3</code>), with segment timing for karaoke playback and editing.</p></div>
+    <div class="step"><div class="n">3</div><h3>Publish</h3>
+      <p>A human reviews what the model was unsure about, then exports SRT/WebVTT for
+      YouTube, lectures, or broadcast — captions and signing, side by side.</p></div>
+  </div>
+  <p class="note" style="margin-top:1rem">This page is a static site calling
+  <code>api.sign-speak.com/v1</code> directly with a publishable key capped at
+  40 credits per 30 days — the pattern Sign-Speak documents for browsers. The secret key
+  never touches this page. Built for the IRIS 5 hackathon; ASL (<code>ase</code>) today,
+  structured so other sign languages slot in as models arrive.</p>
+</section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div>
+      <h3>SignStory Studio</h3>
+      <p>Sign in. Speak out. Publish both.<br>
+      A two-way sign-language caption studio for creators, classrooms, and families —
+      built on Sign-Speak IRIS 5 for the IRIS 5 hackathon.</p>
+    </div>
+    <div>
+      <h3>Accessibility</h3>
+      <p>Keyboard-first controls, visible focus, aria-live captions, high-contrast text,
+      reduced-motion support, and every result available as plain text. Found a barrier?
+      That is a bug — the people this is for should never hit one.</p>
+    </div>
+    <div>
+      <h3>Honest limits</h3>
+      <p>Recognition is ASL-only today and confidence is a relative score, not a guarantee —
+      which is exactly why the editor flags uncertain segments for a human. Demo quota is
+      shared and capped; heavy use may pause live features until it resets.</p>
+    </div>
+  </div>
+</footer>
+<div id="selftest" class="sr" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* SignStory Studio v4 — static page, Sign-Speak API /v1, publishable demo key
+   (documented browser pattern; capped at 40 credits / 30 days in the portal). */
+const API = "https://api.sign-speak.com/v1";
+const PK = "s8k_pk_a97e847326d8949353a6e1cb13470214a2093bab11848cee655c30c6f2bd766e";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function friendlyError(status, data) {
+  const code = data?.error?.code || data?.code || "";
+  const msg = data?.error?.message || data?.message || "";
+  if (status === 429 && code === "quota_exceeded")
+    return "The shared demo quota for this page is used up for now. The recorded sample and the caption editor still work — please try live features again later.";
+  if (status === 429) return "Too many requests right now. Wait a few seconds and try again.";
+  if (status === 402) return "The demo account is out of credits. The recorded sample and editor still work.";
+  if (status === 401 || status === 403) return "The demo key was rejected (" + (code || status) + "). Live features are paused; the editor still works.";
+  if (code === "input_fetch_failed") return "Sign-Speak could not download that URL. Use a direct https link to the video file, or upload the file instead.";
+  if (code === "unsupported_media") return "That media is not a supported video (or is over 4 hours). Try an MP4/WebM clip.";
+  if (code === "file_not_ready") return "The uploaded file is still processing. Give it a few seconds and retry.";
+  return (msg || ("Request failed (" + status + (code ? " " + code : "") + ").")) ;
+}
+async function api(path, opts = {}) {
+  const headers = { Authorization: "Bearer " + PK, ...(opts.headers || {}) };
+  if (opts.json !== undefined) { headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.json); delete opts.json; }
+  let res;
+  try { res = await fetch(API + path, { ...opts, headers }); }
+  catch (e) { throw new Error("Network error reaching api.sign-speak.com. Check your connection and retry."); }
+  const text = await res.text();
+  let data = null; try { data = JSON.parse(text); } catch {}
+  if (!res.ok) throw new Error(friendlyError(res.status, data));
+  return data;
+}
+async function pollJob(path, onTick, timeoutMs = 300000) {
+  const t0 = Date.now();
+  for (;;) {
+    const job = await api(path);
+    onTick && onTick(job);
+    if (job.status === "completed") return job;
+    if (job.status === "failed" || job.status === "canceled")
+      throw new Error(friendlyError(0, { error: job.error }) || "Job " + job.status + ".");
+    if (Date.now() - t0 > timeoutMs) throw new Error("Job is taking unusually long. It may still finish — try again in a minute.");
+    await new Promise(r => setTimeout(r, 2500));
+  }
+}
+function showAlert(id, msg, kind = "err") {
+  const el = $(id); el.textContent = msg; el.className = "alert show " + kind;
+}
+function hideAlert(id) { $(id).className = "alert"; }
+function download(name, content, type = "text/plain") {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const fmtT = (s, vtt) => {
+  s = Math.max(0, +s || 0);
+  const h = String(Math.floor(s / 3600)).padStart(2, "0"),
+        m = String(Math.floor(s % 3600 / 60)).padStart(2, "0"),
+        sec = (s % 60).toFixed(3).padStart(6, "0");
+  return `${h}:${m}:${vtt ? sec : sec.replace(".", ",")}`;
+};
+const parseT = (t) => { const p = t.trim().replace(",", ".").split(":").map(Number);
+  return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + (p[1]||0); };
+
+/* ================= Caption editor ================= */
+let segments = [];   // {start,end,text,confidence|null,approved,source}
+try { segments = JSON.parse(localStorage.getItem("signstory-v4") || "[]"); } catch {}
+const SAMPLE_SEGS = [{ start: 0.3, end: 2.53, text: "Hello, welcome to Sign Storyteller.",
+  confidence: 0.9204, approved: false, source: "Recorded iris.5.view result, 25 Dec 2026" }];
+
+function saveSegs() { try { localStorage.setItem("signstory-v4", JSON.stringify(segments)); } catch {} }
+function confChip(c) {
+  if (c == null) return '<span class="conf-chip">—</span>';
+  const pct = Math.round(c * 100), thr = +$("thresh").value;
+  const cls = pct >= thr ? "" : (pct >= thr - 20 ? "low" : "bad");
+  return `<span class="conf-chip ${cls}" title="Model confidence">${pct}%</span>`;
+}
+function renderSegs() {
+  segments.sort((a, b) => a.start - b.start);
+  const tb = $("segBody"); tb.innerHTML = "";
+  segments.forEach((s, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      `<td><input class="t" type="text" inputmode="decimal" value="${(+s.start).toFixed(2)}" aria-label="Start seconds, segment ${i+1}"></td>
+       <td><input class="t" type="text" inputmode="decimal" value="${(+s.end).toFixed(2)}" aria-label="End seconds, segment ${i+1}"></td>
+       <td><input type="text" value="${esc(s.text)}" aria-label="Caption text, segment ${i+1}">
+           ${s.source ? `<div class="note" style="font-size:.78rem">${esc(s.source)}</div>` : ""}</td>
+       <td>${confChip(s.confidence)}</td>
+       <td><input type="checkbox" ${s.approved ? "checked" : ""} aria-label="Approved, segment ${i+1}" style="width:1.3rem;height:1.3rem;accent-color:var(--teal)"></td>
+       <td><button class="btn light small" aria-label="Delete segment ${i+1}">✕</button></td>`;
+    const [st, en, tx, , ap, del] = tr.querySelectorAll("input,button");
+    st.onchange = () => { s.start = Math.max(0, parseFloat(st.value) || 0); saveSegs(); renderSegs(); };
+    en.onchange = () => { s.end = Math.max(s.start + 0.1, parseFloat(en.value) || s.start + 1); saveSegs(); renderSegs(); };
+    tx.onchange = () => { s.text = tx.value; saveSegs(); renderAnalytics(); };
+    ap.onchange = () => { s.approved = ap.checked; saveSegs(); renderAnalytics(); };
+    del.onclick = () => { segments.splice(i, 1); saveSegs(); renderSegs(); };
+    tb.appendChild(tr);
+  });
+  $("segEmpty").style.display = segments.length ? "none" : "";
+  renderAnalytics();
+}
+function renderAnalytics() {
+  const thr = +$("thresh").value / 100;
+  const scored = segments.filter(s => s.confidence != null);
+  const avg = scored.length ? Math.round(scored.reduce((a, s) => a + s.confidence, 0) / scored.length * 100) : null;
+  const review = segments.filter(s => s.confidence != null && s.confidence < thr && !s.approved).length;
+  const approved = segments.filter(s => s.approved).length;
+  const dur = segments.length ? Math.max(...segments.map(s => s.end)) : 0;
+  $("analytics").innerHTML =
+    `<span><b>${segments.length}</b> segments</span>
+     <span><b>${dur.toFixed(1)}s</b> covered</span>
+     <span><b>${avg == null ? "—" : avg + "%"}</b> avg confidence</span>
+     <span><b>${review}</b> need review</span>
+     <span><b>${approved}</b> approved</span>`;
+}
+function addSegments(list, source) {
+  const base = segments.length ? Math.max(...segments.map(s => s.end)) + 0.5 : 0;
+  const shift = segments.length && list.length && list[0].start < base ? base - list[0].start : 0;
+  list.forEach(s => segments.push({
+    start: +(s.start + shift).toFixed(2), end: +(s.end + shift).toFixed(2),
+    text: s.text || "", confidence: s.confidence ?? null,
+    approved: false, source }));
+  saveSegs(); renderSegs();
+}
+$("thresh").oninput = () => { $("threshLabel").textContent = $("thresh").value + "%"; renderSegs(); };
+$("approveAllBtn").onclick = () => {
+  const thr = +$("thresh").value / 100;
+  segments.forEach(s => { if (s.confidence == null || s.confidence >= thr) s.approved = true; });
+  saveSegs(); renderSegs();
+};
+$("addSegBtn").onclick = () => {
+  const end = segments.length ? Math.max(...segments.map(s => s.end)) : 0;
+  segments.push({ start: +end.toFixed(2), end: +(end + 2).toFixed(2), text: "New caption",
+    confidence: null, approved: false, source: "Added manually" });
+  saveSegs(); renderSegs();
+};
+$("loadSampleSegs").onclick = () => { addSegments(SAMPLE_SEGS.map(s => ({...s})),
+  "Recorded iris.5.view result, 25 Dec 2026");
+  showAlert("edAlert", "Recorded sample loaded — this is the real iris.5.view reading of the hero clip (92% confidence). Edit or export it below.", "ok"); };
+$("clearBtn").onclick = () => { segments = []; saveSegs(); renderSegs(); hideAlert("edAlert"); };
+$("replBtn").onclick = () => {
+  const f = $("findTxt").value; if (!f) return;
+  let n = 0;
+  segments.forEach(s => { const t = s.text.split(f).join($("replTxt").value);
+    if (t !== s.text) { n++; s.text = t; } });
+  saveSegs(); renderSegs();
+  showAlert("edAlert", n ? `Replaced in ${n} segment(s).` : "No matches found.", n ? "ok" : "info");
+};
+function captionFile(vtt) {
+  const body = segments.map((s, i) =>
+    `${vtt ? "" : (i + 1) + "\n"}${fmtT(s.start, vtt)} --> ${fmtT(s.end, vtt)}\n${s.text}\n`).join("\n");
+  return vtt ? "WEBVTT\n\n" + body : body;
+}
+$("srtBtn").onclick = () => segments.length ? download("signstory-captions.srt", captionFile(false))
+  : showAlert("edAlert", "Nothing to export yet — add or generate segments first.", "info");
+$("vttBtn").onclick = () => segments.length ? download("signstory-captions.vtt", captionFile(true), "text/vtt")
+  : showAlert("edAlert", "Nothing to export yet — add or generate segments first.", "info");
+$("txtBtn").onclick = () => segments.length
+  ? download("signstory-transcript.txt", segments.map(s => s.text).join("\n"))
+  : showAlert("edAlert", "Nothing to export yet.", "info");
+$("projBtn").onclick = () => download("signstory-project.json",
+  JSON.stringify({ app: "SignStory Studio v4", segments }, null, 2), "application/json");
+$("projFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const p = JSON.parse(await f.text());
+    segments = Array.isArray(p.segments) ? p.segments : [];
+    saveSegs(); renderSegs(); showAlert("edAlert", "Project opened: " + segments.length + " segments.", "ok");
+  } catch { showAlert("edAlert", "That file is not a SignStory project JSON."); }
+  e.target.value = "";
+};
+$("capFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const text = await f.text();
+  const cues = [];
+  for (const block of text.replace(/\r/g, "").split(/\n\n+/)) {
+    const lines = block.split("\n").filter(l => l.trim() && l.trim() !== "WEBVTT");
+    const ti = lines.findIndex(l => l.includes("-->"));
+    if (ti < 0) continue;
+    const [a, b] = lines[ti].split("-->").map(x => parseT(x.trim().split(" ")[0]));
+    const txt = lines.slice(ti + 1).join(" ").replace(/<[^>]+>/g, "").trim();
+    if (txt) cues.push({ start: a, end: b, text: txt, confidence: null });
+  }
+  if (cues.length) { addSegments(cues, "Imported from " + f.name);
+    showAlert("edAlert", `Imported ${cues.length} cues from ${f.name}.`, "ok"); }
+  else showAlert("edAlert", "No cues found in that file. Is it a valid SRT or WebVTT?");
+  e.target.value = "";
+};
+
+/* ================= Text -> avatar ================= */
+let avatarSegs = [];
+function updateChars() { $("charCount").textContent = $("scriptText").value.length + " / 2000 characters"; }
+$("scriptText").oninput = updateChars; updateChars();
+$("genSampleBtn").onclick = () => {
+  $("scriptText").value = "Hello everyone. Today we publish in both languages: captions you can read, and signing you can watch. Welcome to SignStory Studio.";
+  updateChars();
+};
+$("genBtn").onclick = async () => {
+  hideAlert("genAlert");
+  const text = $("scriptText").value.trim();
+  if (!text) return showAlert("genAlert", "Write a script first — even one sentence works.");
+  const btn = $("genBtn"); btn.disabled = true;
+  $("genProgress").className = "progress show"; $("genBar").style.width = "15%";
+  $("genStatus").textContent = "Sending script to slg.3…";
+  try {
+    const job = await api("/sign/generations", { method: "POST", json: {
+      model: $("slgModel").value, avatar: $("avatarSel").value,
+      input: { text }, sign_language: "ase", language: "en" } });
+    $("genStatus").textContent = "Avatar is signing… (job " + job.id + ")";
+    $("genBar").style.width = "45%";
+    const done = await pollJob("/sign/generations/" + job.id, j => {
+      $("genStatus").textContent = "Status: " + j.status + "…";
+      $("genBar").style.width = j.status === "in_progress" ? "75%" : "45%";
+    });
+    $("genBar").style.width = "100%";
+    $("genStatus").textContent = "Done in " + (done.output?.duration_sec?.toFixed(1) ?? "?") +
+      "s of signing. Press play — segments below track the video.";
+    const v = $("avatarVideo"); v.src = done.output.url; v.play().catch(() => {});
+    const dl = $("avatarDownload"); dl.href = done.output.url; dl.hidden = false;
+    avatarSegs = (done.segments || []).map(s => ({ ...s, confidence: null }));
+    $("avatarToEditor").disabled = !avatarSegs.length;
+    renderKaraoke();
+    showAlert("genAlert", "Avatar generated by " + done.model + ". Download the MP4 or send its segments to the editor.", "ok");
+  } catch (e) { showAlert("genAlert", e.message); $("genProgress").className = "progress"; }
+  btn.disabled = false;
+};
+function renderKaraoke() {
+  const k = $("karaoke"); k.innerHTML = "";
+  avatarSegs.forEach((s, i) => {
+    const span = document.createElement("span");
+    span.className = "seg"; span.id = "kseg" + i; span.tabIndex = 0;
+    span.textContent = s.text + " ";
+    span.title = s.start.toFixed(1) + "s – " + s.end.toFixed(1) + "s";
+    const seek = () => { const v = $("avatarVideo"); v.currentTime = s.start; v.play().catch(() => {}); };
+    span.onclick = seek;
+    span.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); seek(); } };
+    k.appendChild(span);
+  });
+}
+$("avatarVideo").addEventListener("timeupdate", () => {
+  const t = $("avatarVideo").currentTime;
+  avatarSegs.forEach((s, i) => {
+    const el = $("kseg" + i);
+    if (el) el.classList.toggle("active", t >= s.start && t < s.end);
+  });
+});
+$("avatarToEditor").onclick = () => {
+  addSegments(avatarSegs, "Avatar script (slg.3)");
+  document.getElementById("editor").scrollIntoView({ behavior: "smooth" });
+  showAlert("edAlert", "Avatar segments added to the editor.", "ok");
+};
+
+/* ================= Video -> captions ================= */
+let txSegs = [];
+$("txSampleBtn").onclick = () => {
+  $("videoUrl").value = new URL("assets/sample-avatar.mp4", location.href).href;
+  $("txVideo").src = "assets/sample-avatar.mp4";
+  showAlert("txAlert", "Sample clip loaded — the same avatar from the top of this page. Press “Translate to captions” to read it back live with iris.5.view.", "info");
+};
+$("videoFile").onchange = () => {
+  const f = $("videoFile").files[0];
+  if (f) $("txVideo").src = URL.createObjectURL(f);
+};
+$("txBtn").onclick = async () => {
+  hideAlert("txAlert");
+  const url = $("videoUrl").value.trim();
+  const file = $("videoFile").files[0];
+  if (!url && !file) return showAlert("txAlert",
+    "Paste a public video URL, upload a file, or press “Try our sample clip”.");
+  if (url && !/^https:\/\//i.test(url)) return showAlert("txAlert",
+    "URL inputs must start with https:// and point directly at the video file.");
+  const btn = $("txBtn"); btn.disabled = true;
+  $("txProgress").className = "progress show"; $("txBar").style.width = "15%";
+  try {
+    let input;
+    if (file) {
+      $("txStatus").textContent = "Uploading " + file.name + "…";
+      const fd = new FormData();
+      fd.append("purpose", "input");           // purpose must arrive before file
+      fd.append("file", file);
+      const up = await api("/files", { method: "POST", body: fd });
+      $("txStatus").textContent = "Upload received (" + up.id + "), waiting until it is ready…";
+      const t0 = Date.now();
+      for (;;) {
+        const f = await api("/files/" + up.id);
+        if (f.status === "ready") break;
+        if (f.status === "rejected") throw new Error("Upload rejected: " + (f.error?.message || "unsupported media."));
+        if (Date.now() - t0 > 180000) throw new Error("Upload is still processing. Try again in a minute.");
+        await new Promise(r => setTimeout(r, 2500));
+      }
+      input = { file_id: up.id };
+    } else {
+      input = { url };
+      if (!$("txVideo").src) $("txVideo").src = url;
+    }
+    $("txBar").style.width = "40%";
+    $("txStatus").textContent = "IRIS 5 is watching the signing…";
+    const job = await api("/sign/translations", { method: "POST", json: {
+      model: $("txModel").value, input, sign_language: "ase", language: "en" } });
+    const done = await pollJob("/sign/translations/" + job.id, j => {
+      $("txStatus").textContent = "Status: " + j.status + "…";
+      $("txBar").style.width = j.status === "in_progress" ? "75%" : "45%";
+    });
+    $("txBar").style.width = "100%";
+    txSegs = (done.segments || []).map(s => ({ ...s, confidence: done.confidence ?? null }));
+    if (!txSegs.length && done.text)
+      txSegs = [{ start: 0, end: done.usage?.input_seconds || 3, text: done.text, confidence: done.confidence ?? null }];
+    $("txStatus").textContent = "Done. Press play — captions track the video.";
+    $("txMeta").innerHTML = "Model <b>" + esc(done.model) + "</b> · confidence <b>" +
+      (done.confidence != null ? Math.round(done.confidence * 100) + "%" : "—") +
+      "</b> · " + txSegs.length + " segment(s) · job " + esc(done.id);
+    $("txCaption").textContent = done.text || "(no speech recognized)";
+    addSegments(txSegs, "Translated by " + done.model);
+    showAlert("txAlert", "Captions added to the editor below — review anything under your confidence threshold, then export SRT/VTT.", "ok");
+  } catch (e) { showAlert("txAlert", e.message); $("txProgress").className = "progress"; }
+  btn.disabled = false;
+};
+$("txVideo").addEventListener("timeupdate", () => {
+  if (!txSegs.length) return;
+  const t = $("txVideo").currentTime;
+  const cur = txSegs.find(s => t >= s.start && t < s.end);
+  $("txCaption").textContent = cur ? cur.text : "…";
+});
+renderSegs();
+</script>
+
+<script>
+"use strict";
+/* ============ Live realtime ASL -> text (WebRTC) ============ */
+const live = { pc: null, dc: null, stream: null, callUrl: null, secret: null,
+               admitted: false, signing: false, signStart: 0, finals: 0 };
+function liveStatus(text, cls = "") {
+  const el = document.getElementById("liveStatus");
+  el.textContent = text; el.className = "status-pill " + cls;
+}
+function interim(html) { document.getElementById("interim").innerHTML = html; }
+const sendEvent = (ev) => live.dc && live.dc.readyState === "open" &&
+  live.dc.send(JSON.stringify({ event_id: crypto.randomUUID(), ...ev }));
+
+async function connectLive() {
+  hideAlert("liveAlert");
+  const btn = $("connectBtn"); btn.disabled = true;
+  try {
+    liveStatus("Asking for camera…", "wait");
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } });
+    } catch (e1) {
+      // No mic (or mic denied): video only, audio section added as transceiver.
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } });
+      } catch (e2) {
+        throw new Error(e2.name === "NotAllowedError"
+          ? "Camera permission was denied. Allow camera access in your browser, then press Connect again. Nothing was sent anywhere."
+          : "No camera available (" + e2.name + "). You can still use Text to avatar and Video to captions below — or load the recorded sample in the editor.");
+      }
+    }
+    live.stream = stream;
+    const v = $("camVideo"); v.srcObject = stream;
+    $("camEmpty").style.display = "none";
+
+    liveStatus("Minting realtime session…", "wait");
+    const model = $("liveModel").value;
+    const mint = await api("/realtime/client_secrets", { method: "POST", json: {
+      session: { modalities: ["slr"],
+        slr: { model, interim: { model: "iris.5.glimpse", rate_hz: 2 } } } } });
+    live.secret = mint.client_secret.value;
+    const iceServers = mint.ice_servers || [];
+
+    const pc = new RTCPeerConnection({ iceServers });
+    live.pc = pc;
+    const dc = pc.createDataChannel("sign-speak-events");
+    live.dc = dc;
+    dc.onmessage = (e) => { try { handleLiveEvent(JSON.parse(e.data)); } catch {} };
+    pc.onconnectionstatechange = () => {
+      if (["failed", "disconnected", "closed"].includes(pc.connectionState) && live.pc === pc)
+        liveStatus("Connection " + pc.connectionState, "err");
+    };
+
+    // Audio section first, then video — the server reads them in that order.
+    const audio = stream.getAudioTracks(), video = stream.getVideoTracks();
+    if (audio.length) audio.forEach(t => pc.addTrack(t, stream));
+    else pc.addTransceiver("audio", { direction: "sendonly" });
+    video.forEach(t => pc.addTrack(t, stream));
+
+    const pending = [];
+    let callUrl = null;
+    const trickle = () => {
+      if (!callUrl || !pending.length) return;
+      const byMid = new Map(); let done = false;
+      for (const c of pending.splice(0)) {
+        if (!c || !c.candidate) { done = true; continue; }
+        if (!byMid.has(c.sdpMid)) byMid.set(c.sdpMid, []);
+        byMid.get(c.sdpMid).push("a=" + c.candidate);
+      }
+      const lines = [];
+      for (const [mid, cands] of byMid) {
+        const kind = pc.getTransceivers().find(t => t.mid === mid)?.receiver?.track?.kind ?? "audio";
+        lines.push(`m=${kind} 9 UDP/TLS/RTP/SAVPF 0`, `a=mid:${mid}`, ...cands);
+      }
+      if (done) lines.push("a=end-of-candidates");
+      if (!lines.length) return;
+      fetch(callUrl, { method: "PATCH",
+        headers: { Authorization: "Bearer " + live.secret,
+                   "Content-Type": "application/trickle-ice-sdpfrag" },
+        body: lines.join("\r\n") + "\r\n" }).catch(() => {});
+    };
+    pc.onicecandidate = ({ candidate }) => { pending.push(candidate); trickle(); };
+
+    liveStatus("Opening WebRTC call…", "wait");
+    await pc.setLocalDescription(await pc.createOffer());
+    const res = await fetch(API + "/realtime/calls", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + live.secret, "Content-Type": "application/sdp" },
+      body: pc.localDescription.sdp });
+    if (res.status !== 201) {
+      let data = null; try { data = await res.json(); } catch {}
+      throw new Error(friendlyError(res.status, data));
+    }
+    callUrl = new URL(res.headers.get("Location"), "https://api.sign-speak.com");
+    live.callUrl = callUrl;
+    await pc.setRemoteDescription({ type: "answer", sdp: await res.text() });
+    trickle();
+    liveStatus("Connected — waiting for a recognition slot…", "wait");
+    $("hangBtn").disabled = false;
+  } catch (e) {
+    showAlert("liveAlert", e.message);
+    liveStatus("Not connected", "err");
+    await hangUp(true);
+    btn.disabled = false;
+  }
+}
+
+function handleLiveEvent(ev) {
+  switch (ev.type) {
+    case "session.created":
+      liveStatus("Session created — in the waiting room…", "wait"); break;
+    case "session.waiting":
+      liveStatus("Waiting for a slot" +
+        (ev.queue_position ? " (position " + ev.queue_position + ")" : "") + "…", "wait"); break;
+    case "session.admitted":
+      live.admitted = true;
+      liveStatus("Live — ready. Press Start signing.", "on");
+      $("signBtn").disabled = false;
+      interim('<span class="hint">You are live. Press <b>Start signing</b>, sign a sentence, then <b>Stop</b>.</span>');
+      break;
+    case "slr.started":
+      live.signing = true; live.signStart = performance.now();
+      $("signBtn").textContent = "Stop — get transcript";
+      $("signBtn").className = "btn danger";
+      liveStatus("Signing… IRIS 5 is watching", "on");
+      interim('<span class="hint">Signing… interim captions will appear here.</span>');
+      break;
+    case "slr.transcript.delta":
+      if (ev.text) interim(esc(ev.text));
+      break;
+    case "slr.stopped":
+      live.signing = false;
+      $("signBtn").textContent = "Start signing";
+      $("signBtn").className = "btn amber";
+      liveStatus("Finishing transcript…", "wait");
+      break;
+    case "slr.transcript.done": {
+      liveStatus("Live — ready. Press Start signing.", "on");
+      const text = (ev.text || "").trim();
+      if (!text) {
+        interim('<span class="hint">Nothing recognized that time. Face the camera, keep hands in frame, and sign a full sentence.</span>');
+        break;
+      }
+      interim(esc(text));
+      const conf = ev.confidence != null ? Math.round(ev.confidence * 100) + "% confidence" : "";
+      const empty = $("finalsEmpty"); if (empty) empty.remove();
+      const li = document.createElement("li");
+      li.innerHTML = "<b>" + esc(text) + "</b>" +
+        '<div class="meta">' + esc(ev.model || "") + (conf ? " · " + conf : "") +
+        " · added to the caption editor</div>";
+      $("finals").prepend(li);
+      const segs = (ev.segments && ev.segments.length ? ev.segments
+        : [{ start: 0, end: Math.max(1, (performance.now() - live.signStart) / 1000), text }])
+        .map(s => ({ ...s, confidence: ev.confidence ?? null }));
+      addSegments(segs, "Live signing (" + (ev.model || "iris.5") + ")");
+      live.finals++;
+      break;
+    }
+    case "usage.update":
+      if (ev.usage?.input_seconds != null)
+        $("usageNote").textContent = "· " + ev.usage.input_seconds.toFixed(1) + "s recognized this session";
+      break;
+    case "error": {
+      const code = ev.error?.code || ev.code || "";
+      const fatal = ev.fatal || ev.error?.fatal;
+      showAlert("liveAlert",
+        code === "quota_exceeded" || code === "insufficient_credits"
+          ? "The shared demo quota ran out mid-session. Your transcripts so far are safe in the editor below."
+          : "Realtime error" + (code ? " (" + code + ")" : "") + ": " +
+            (ev.error?.message || ev.message || "session problem") +
+            (fatal ? " The session has ended — press Connect to start again." : ""));
+      if (fatal) { liveStatus("Session ended", "err"); $("signBtn").disabled = true; }
+      break;
+    }
+    case "session.ended":
+      liveStatus("Session ended (" + (ev.reason || "closed") + ")", "");
+      $("signBtn").disabled = true; live.admitted = false;
+      break;
+  }
+}
+
+async function hangUp(silent) {
+  try {
+    if (live.callUrl && live.secret)
+      await fetch(live.callUrl, { method: "DELETE",
+        headers: { Authorization: "Bearer " + live.secret } });
+  } catch {}
+  try { live.pc && live.pc.close(); } catch {}
+  try { live.stream && live.stream.getTracks().forEach(t => t.stop()); } catch {}
+  live.pc = live.dc = live.stream = live.callUrl = live.secret = null;
+  live.admitted = live.signing = false;
+  $("camVideo").srcObject = null;
+  $("camEmpty").style.display = "";
+  $("signBtn").disabled = true;
+  $("signBtn").textContent = "Start signing";
+  $("signBtn").className = "btn amber";
+  $("hangBtn").disabled = true;
+  $("connectBtn").disabled = false;
+  if (!silent) {
+    liveStatus("Not connected");
+    interim('<span class="hint">Disconnected. Your transcripts stay in the editor below.</span>');
+  }
+}
+$("connectBtn").onclick = connectLive;
+$("hangBtn").onclick = () => hangUp(false);
+$("signBtn").onclick = () => {
+  if (!live.admitted) return;
+  if (live.signing) { sendEvent({ type: "slr.stop" }); }
+  else { hideAlert("liveAlert"); sendEvent({ type: "slr.start", preroll_frames: 15 }); }
+};
+window.addEventListener("beforeunload", () => {
+  if (live.callUrl && live.secret)
+    fetch(live.callUrl, { method: "DELETE", keepalive: true,
+      headers: { Authorization: "Bearer " + live.secret } }).catch(() => {});
+});
+
+/* ============ Self-test hook (?selftest=1) — proves the live origin can
+   mint a realtime secret, generate an avatar, and translate the sample.
+   Results are written as JSON into #selftest for headless verification. */
+if (new URLSearchParams(location.search).has("selftest")) {
+  (async () => {
+    const out = { origin: location.origin, steps: {} };
+    const put = () => { $("selftest").textContent = "SELFTEST " + JSON.stringify(out); };
+    try {
+      const mint = await api("/realtime/client_secrets", { method: "POST", json: {
+        session: { modalities: ["slr"],
+          slr: { model: "iris.5.glance", interim: { model: "iris.5.glimpse" } } } } });
+      out.steps.mint = { ok: !!mint.client_secret?.value,
+        prefix: (mint.client_secret?.value || "").slice(0, 7),
+        ice_servers: (mint.ice_servers || []).length };
+    } catch (e) { out.steps.mint = { error: e.message }; }
+    put();
+    try {
+      const job = await api("/sign/generations", { method: "POST", json: {
+        model: "slg.3.md", input: { text: "Hello from SignStory." },
+        sign_language: "ase", language: "en" } });
+      const done = await pollJob("/sign/generations/" + job.id);
+      out.steps.generate = { id: done.id, status: done.status,
+        duration_sec: done.output?.duration_sec, segments: (done.segments || []).length };
+    } catch (e) { out.steps.generate = { error: e.message }; }
+    put();
+    try {
+      const sampleUrl = new URL("assets/sample-avatar.mp4", location.href).href;
+      const job = await api("/sign/translations", { method: "POST", json: {
+        model: "iris.5.view", input: { url: sampleUrl },
+        sign_language: "ase", language: "en" } });
+      const done = await pollJob("/sign/translations/" + job.id);
+      out.steps.translate = { id: done.id, status: done.status, text: done.text,
+        confidence: done.confidence };
+    } catch (e) { out.steps.translate = { error: e.message }; }
+    out.done = true; put();
+    document.title = "SELFTEST-DONE";
+  })();
+}
+</script>
+</body>
+</html>
